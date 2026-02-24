@@ -1,0 +1,3916 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Abuja Elite Properties Map</title>
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <!-- Leaflet Marker Cluster CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* ----- GRID LAYOUT FOR DESKTOP ----- */
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background: linear-gradient(135deg, #0a0c19 0%, #15182e 100%);
+        color: #e9eefc;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 320px 1fr; /* Sidebar | Main Content */
+        grid-template-rows: auto 1fr auto; /* Auto for header, 1fr for content, auto for footer */
+        transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-x: hidden;
+      }
+
+      /* When sidebar is collapsed */
+      body.sidebar-collapsed {
+        grid-template-columns: 80px 1fr;
+      }
+
+      /* Galaxy Background - Adjusted for grid */
+      .galaxy {
+        height: 800px;
+        width: 800px;
+        background-image:
+          radial-gradient(#ffffff 1px, transparent 1px),
+          radial-gradient(#ffffff 1px, transparent 1px);
+        background-size: 50px 50px;
+        background-position:
+          0 0,
+          25px 25px;
+        position: fixed;
+        z-index: 0;
+        animation: twinkle 5s infinite;
+        top: 50%;
+        left: calc(50% + 160px); /* Account for sidebar width */
+        transform: translate(-50%, -50%);
+        opacity: 0.3;
+        transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      body.sidebar-collapsed .galaxy {
+        left: calc(50% + 40px); /* Account for collapsed sidebar */
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* Animated starfield background */
+      .stars {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+        animation: twinkleStar 4s infinite ease-in-out;
+      }
+
+      @keyframes twinkleStar {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Luxury gradient overlay */
+      .luxury-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+          radial-gradient(
+            circle at 30% 40%,
+            rgba(147, 112, 219, 0.08) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 70% 60%,
+            rgba(138, 98, 208, 0.06) 0%,
+            transparent 60%
+          );
+        pointer-events: none;
+      }
+
+      /* ----- SIDEBAR (Grid Item) ----- */
+      .app-sidebar {
+        grid-column: 1;
+        grid-row: 1 / span 3; /* Span all rows */
+        background: linear-gradient(
+          180deg,
+          rgba(5, 7, 27, 0.98) 0%,
+          rgba(10, 12, 27, 0.95) 100%
+        );
+        backdrop-filter: blur(10px);
+        border-right: 1px solid rgba(102, 126, 234, 0.15);
+        z-index: 1000;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow:
+          0 0 60px rgba(102, 126, 234, 0.15),
+          inset 1px 0 0 rgba(255, 255, 255, 0.05);
+        min-width: 320px;
+      }
+
+      .app-sidebar.collapsed {
+        min-width: 80px;
+        box-shadow:
+          0 0 40px rgba(102, 126, 234, 0.1),
+          inset 1px 0 0 rgba(255, 255, 255, 0.03);
+      }
+
+      .sidebar-header {
+        padding: 30px 25px 20px;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+        position: relative;
+      }
+
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+      }
+
+      .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .logo-text h1 {
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #a9c7ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        line-height: 1;
+      }
+
+      .logo-text p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+
+      .app-sidebar.collapsed .logo-text {
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+      }
+
+      .sidebar-toggle {
+        position: absolute;
+        right: 20px;
+        top: 40px;
+        width: 36px;
+        height: 36px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        color: #a9c7ff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-toggle:hover {
+        background: rgba(102, 126, 234, 0.2);
+        transform: rotate(180deg);
+        color: #ffffff;
+      }
+
+      .app-sidebar.collapsed .sidebar-toggle {
+        right: 22px;
+        transform: rotate(180deg);
+      }
+
+      .app-sidebar.collapsed .sidebar-toggle:hover {
+        transform: rotate(0deg);
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 25px 20px;
+        overflow-y: auto;
+      }
+
+      .sidebar-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        padding: 16px 20px;
+        background: transparent;
+        border: none;
+        border-radius: 12px;
+        color: #cfe3ff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+      }
+
+      .sidebar-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(180deg, #667eea, #764ba2);
+        border-radius: 0 4px 4px 0;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(5px);
+        color: #ffffff;
+      }
+
+      .sidebar-item.active {
+        background: rgba(102, 126, 234, 0.15);
+        color: #ffffff;
+      }
+
+      .sidebar-item.active::before {
+        transform: translateX(0);
+      }
+
+      .sidebar-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.15);
+        border-radius: 10px;
+        font-size: 18px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-item:hover .sidebar-icon {
+        background: rgba(102, 126, 234, 0.3);
+        transform: scale(1.1);
+      }
+
+      .sidebar-label {
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+      }
+
+      .app-sidebar.collapsed .sidebar-label {
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+      }
+
+      .sidebar-footer {
+        padding: 20px;
+        border-top: 1px solid rgba(102, 126, 234, 0.1);
+        text-align: center;
+      }
+
+      .app-sidebar.collapsed .sidebar-footer {
+        display: none;
+      }
+
+      .sidebar-footer p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+      }
+
+      /* Tooltip for collapsed sidebar */
+      .sidebar-tooltip {
+        position: absolute;
+        left: 85px;
+        background: rgba(5, 7, 27, 0.95);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        padding: 8px 16px;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1001;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .app-sidebar.collapsed .sidebar-item:hover .sidebar-tooltip {
+        opacity: 1;
+      }
+
+      /* ----- MAIN CONTENT AREA (Grid Item) ----- */
+      .main-content {
+        grid-column: 2;
+        grid-row: 2;
+        overflow-y: auto;
+        min-width: 0; /* Important: Prevents grid overflow */
+      }
+
+      /* Mobile Menu Toggle */
+      .mobile-menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      /* ----- HERO SECTION ----- */
+      .hero-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 40px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero {
+        position: relative;
+        text-align: center;
+        padding: 80px 0 40px;
+        overflow: hidden;
+      }
+
+      .hero h1 {
+        font-size: 4.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        color: #ffffff;
+        margin-bottom: 30px;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #ffffff 0%, #a9c7ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .hero .subtitle {
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.75);
+        max-width: 800px;
+        margin: 0 auto 40px;
+        line-height: 1.75;
+        font-weight: 300;
+        letter-spacing: 0.2px;
+      }
+
+      /* Loading Animation */
+      .loading-content {
+        position: relative;
+        width: 50px;
+        height: 50px;
+        animation: rotate 4s ease-in-out infinite;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      @keyframes rotate {
+        0% {
+          transform: rotate(360deg);
+        }
+        50% {
+          transform: rotate(360deg);
+        }
+        100% {
+          transform: rotate(0deg);
+        }
+      }
+
+      .loading-content .liquid {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        --ani_dur: 4s;
+      }
+
+      .loading-content .liquid:nth-child(1) {
+        top: 0;
+        animation: animate1 var(--ani_dur) ease-in-out infinite;
+      }
+
+      .loading-content .liquid:nth-child(2) {
+        left: 0;
+        animation: animate2 var(--ani_dur) ease-in-out infinite;
+      }
+
+      .loading-content .liquid:nth-child(3) {
+        left: 100%;
+        animation: animate3 var(--ani_dur) ease-in-out infinite;
+      }
+
+      .loading-content .liquid:nth-child(4) {
+        top: 100%;
+        animation: animate4 var(--ani_dur) ease-in-out infinite;
+      }
+
+      @keyframes animate1 {
+        0% {
+          top: 0;
+        }
+        50% {
+          top: 100%;
+        }
+        100% {
+          top: 100%;
+        }
+      }
+
+      @keyframes animate2 {
+        0% {
+          left: 0;
+        }
+        50% {
+          left: 100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      @keyframes animate3 {
+        0% {
+          left: 100%;
+        }
+        50% {
+          left: 0;
+        }
+        100% {
+          left: 0;
+        }
+      }
+
+      @keyframes animate4 {
+        0% {
+          top: 100%;
+        }
+        50% {
+          top: 0;
+        }
+        100% {
+          top: 0;
+        }
+      }
+
+      /* Subtle glow effect on title */
+      .hero h1::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(167, 139, 250, 0.1) 0%,
+          transparent 70%
+        );
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      /* Galaxy Search Bar - Centered below hero */
+      .galaxy-search-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        height: 70px;
+        margin: 0 auto;
+      }
+
+      .stardust,
+      .cosmic-ring,
+      .starfield,
+      .nebula {
+        max-height: 70px;
+        max-width: 600px;
+        height: 100%;
+        width: 100%;
+        position: absolute;
+        overflow: hidden;
+        z-index: 1;
+        border-radius: 12px;
+        filter: blur(3px);
+      }
+
+      .galaxy-input {
+        background-color: rgba(5, 7, 27, 0.9);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        width: 100%;
+        height: 56px;
+        border-radius: 10px;
+        color: #a9c7ff;
+        padding-inline: 59px 40px;
+        font-size: 18px;
+        position: relative;
+        z-index: 2;
+        backdrop-filter: blur(10px);
+      }
+
+      .galaxy-input::placeholder {
+        color: #6e8cff;
+      }
+
+      .galaxy-input:focus {
+        outline: none;
+        border-color: rgba(102, 126, 234, 0.6);
+      }
+
+      #input-mask {
+        pointer-events: none;
+        width: 100px;
+        height: 20px;
+        position: absolute;
+        background: linear-gradient(90deg, transparent, rgba(5, 7, 27, 0.9));
+        top: 18px;
+        left: 70px;
+        z-index: 3;
+      }
+
+      #cosmic-glow {
+        pointer-events: none;
+        width: 30px;
+        height: 20px;
+        position: absolute;
+        background: #4d6dff;
+        top: 10px;
+        left: 5px;
+        filter: blur(20px);
+        opacity: 0.8;
+        transition: all 2s;
+        z-index: 1;
+      }
+
+      .galaxy-search-container:hover #cosmic-glow {
+        opacity: 0;
+      }
+
+      .stardust {
+        max-height: 63px;
+        max-width: 590px;
+        border-radius: 10px;
+        filter: blur(2px);
+      }
+
+      .stardust::before {
+        content: "";
+        z-index: -2;
+        text-align: center;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(83deg);
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        filter: brightness(1.4);
+        background-image: conic-gradient(
+          rgba(0, 0, 0, 0) 0%,
+          #667eea,
+          rgba(0, 0, 0, 0) 8%,
+          rgba(0, 0, 0, 0) 50%,
+          #764ba2,
+          rgba(0, 0, 0, 0) 58%
+        );
+        transition: all 2s;
+      }
+
+      .cosmic-ring {
+        max-height: 59px;
+        max-width: 590px;
+        border-radius: 11px;
+        filter: blur(0.5px);
+      }
+
+      .cosmic-ring::before {
+        content: "";
+        z-index: -2;
+        text-align: center;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(70deg);
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        filter: brightness(1.3);
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-image: conic-gradient(
+          rgba(5, 7, 27, 0.9),
+          #667eea 5%,
+          rgba(5, 7, 27, 0.9) 14%,
+          rgba(5, 7, 27, 0.9) 50%,
+          #764ba2 60%,
+          rgba(5, 7, 27, 0.9) 64%
+        );
+        transition: all 2s;
+      }
+
+      .starfield {
+        max-height: 65px;
+        max-width: 600px;
+      }
+
+      .starfield::before {
+        content: "";
+        z-index: -2;
+        text-align: center;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(82deg);
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-image: conic-gradient(
+          rgba(0, 0, 0, 0),
+          #4a4f8c,
+          rgba(0, 0, 0, 0) 10%,
+          rgba(0, 0, 0, 0) 50%,
+          #5a3f7a,
+          rgba(0, 0, 0, 0) 60%
+        );
+        transition: all 2s;
+      }
+
+      .galaxy-search-container:hover .starfield::before {
+        transform: translate(-50%, -50%) rotate(-98deg);
+      }
+
+      .galaxy-search-container:hover .nebula::before {
+        transform: translate(-50%, -50%) rotate(-120deg);
+      }
+
+      .galaxy-search-container:hover .stardust::before {
+        transform: translate(-50%, -50%) rotate(-97deg);
+      }
+
+      .galaxy-search-container:hover .cosmic-ring::before {
+        transform: translate(-50%, -50%) rotate(-110deg);
+      }
+
+      .galaxy-search-container:focus-within .starfield::before {
+        transform: translate(-50%, -50%) rotate(442deg);
+        transition: all 4s;
+      }
+
+      .galaxy-search-container:focus-within .nebula::before {
+        transform: translate(-50%, -50%) rotate(420deg);
+        transition: all 4s;
+      }
+
+      .galaxy-search-container:focus-within .stardust::before {
+        transform: translate(-50%, -50%) rotate(443deg);
+        transition: all 4s;
+      }
+
+      .galaxy-search-container:focus-within .cosmic-ring::before {
+        transform: translate(-50%, -50%) rotate(430deg);
+        transition: all 4s;
+      }
+
+      .nebula {
+        overflow: hidden;
+        filter: blur(30px);
+        opacity: 0.4;
+        max-height: 130px;
+        max-width: 650px;
+      }
+
+      .nebula:before {
+        content: "";
+        z-index: -2;
+        text-align: center;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(60deg);
+        position: absolute;
+        width: 999px;
+        height: 999px;
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        background-image: conic-gradient(
+          #000,
+          #667eea 5%,
+          #000 38%,
+          #000 50%,
+          #764ba2 60%,
+          #000 87%
+        );
+        transition: all 2s;
+      }
+
+      #search-icon {
+        position: absolute;
+        left: 20px;
+        top: 15px;
+        z-index: 3;
+        color: #667eea;
+        font-size: 20px;
+      }
+
+      /* ----- CONTENT STYLES ----- */
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* MAP SECTION */
+      .map-section {
+        padding: 30px;
+        border-radius: 20px;
+        background: rgba(5, 7, 27, 0.85);
+        margin-top: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .map-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .map-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .map-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 16px;
+        color: #a9c7ff;
+        max-width: 400px;
+      }
+
+      /* New Location Button Style from Uiverse */
+      .area-filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        justify-content: center;
+      }
+
+      .location-button {
+        position: relative;
+        background: #1a1a2e;
+        border-radius: 9999px;
+        padding: 1px;
+        overflow: hidden;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+        height: 45px;
+      }
+
+      .location-button .button-glow {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .location-button .button-glow-inner {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .location-button .button-glow-inner .glow-blob {
+        display: block;
+        width: 96px;
+        height: 96px;
+        filter: blur(24px);
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transform: translate(-50%, -33.33%);
+      }
+
+      .location-button .button-border {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+        animation: border-glow-translate 10s ease-in-out infinite alternate;
+      }
+
+      .location-button .button-border .border-glow {
+        display: block;
+        z-index: 0;
+        height: 100%;
+        width: 48px;
+        filter: blur(24px);
+        transform: translate(-50%, 0);
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        animation: border-glow-scale 10s ease-in-out infinite alternate;
+      }
+
+      @keyframes border-glow-translate {
+        0% {
+          transform: translateX(-20px);
+        }
+        100% {
+          transform: translateX(120px);
+        }
+      }
+
+      @keyframes border-glow-scale {
+        0% {
+          transform: translate(-50%, 0) scale(0.8);
+          opacity: 0.6;
+        }
+        100% {
+          transform: translate(-50%, 0) scale(1.2);
+          opacity: 1;
+        }
+      }
+
+      .location-button .button-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        position: relative;
+        z-index: 1;
+        background: rgba(5, 7, 27, 0.9);
+        border-radius: 9999px;
+        padding: 8px 16px;
+        height: 100%;
+        width: 100%;
+        transition: all 0.3s ease;
+      }
+
+      .location-button .button-content:hover {
+        background: rgba(5, 7, 27, 0.95);
+      }
+
+      .location-button .button-text {
+        background: linear-gradient(
+          to bottom,
+          #ffffff,
+          rgba(255, 255, 255, 0.8)
+        );
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: transform 0.3s ease;
+      }
+
+      .location-button:hover .button-text {
+        transform: scale(1.05);
+      }
+
+      .location-button.active .button-content {
+        background: rgba(5, 7, 27, 0.95);
+      }
+
+      .location-button.active .button-text {
+        background: linear-gradient(to bottom, #667eea, #764ba2);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .location-button.active .glow-blob,
+      .location-button.active .border-glow {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+
+      .map-container {
+        position: relative;
+        height: 600px;
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        background: #0a0c19;
+      }
+
+      #listingsMap {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Loading State */
+      .map-loading {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0a0c19;
+        z-index: 1000;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 3px solid rgba(102, 126, 234, 0.1);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .no-listings,
+      .map-error {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 20px;
+        background: #0a0c19;
+        z-index: 1000;
+        text-align: center;
+        padding: 40px;
+      }
+
+      .map-error {
+        color: #ff6b6b;
+      }
+
+      /* --- 3D Home Marker --- */
+      .home-marker {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        transform: translate(-50%, -100%);
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.3s ease;
+        z-index: 1;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+      }
+
+      .home-marker::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -8px;
+        width: 32px;
+        height: 12px;
+        transform: translateX(-50%);
+        background: radial-gradient(
+          ellipse at center,
+          rgba(0, 0, 0, 0.6),
+          transparent 70%
+        );
+        filter: blur(2px);
+        transition: all 0.3s ease;
+      }
+
+      .home-roof {
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        width: 0;
+        height: 0;
+        transform: translateX(-50%);
+        border-left: 20px solid transparent;
+        border-right: 20px solid transparent;
+        border-bottom: 18px solid #ff4d6d;
+        filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+        transition: all 0.3s ease;
+        z-index: 2;
+      }
+
+      .home-body {
+        position: absolute;
+        left: 50%;
+        top: 22px;
+        transform: translateX(-50%);
+        width: 34px;
+        height: 26px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #ffffff, #d1daff);
+        box-shadow:
+          0 12px 24px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transition: all 0.3s ease;
+        z-index: 1;
+      }
+
+      .home-door {
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 14px;
+        border-radius: 4px;
+        background: linear-gradient(145deg, #1c2452, #05071b);
+        box-shadow: inset 0 1px 0 rgba(102, 126, 234, 0.3);
+      }
+
+      .home-marker.premium .home-roof {
+        border-bottom-color: #ffd700;
+      }
+
+      .home-marker.luxury .home-roof {
+        border-bottom-color: #764ba2;
+      }
+
+      /* Active/Hover States */
+      .home-marker.active {
+        z-index: 1000 !important;
+        transform: translate(-50%, -100%) scale(1.15);
+      }
+
+      .home-marker.active .home-roof {
+        filter: drop-shadow(0 12px 24px rgba(255, 77, 109, 0.6));
+      }
+
+      .home-marker:hover {
+        transform: translate(-50%, -100%) scale(1.1);
+        z-index: 500;
+      }
+
+      .home-marker:hover::after {
+        width: 40px;
+        bottom: -12px;
+      }
+
+      .home-marker:hover .home-roof {
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.7));
+      }
+
+      .leaflet-div-icon {
+        background: transparent;
+        border: none;
+      }
+
+      /* Cluster styling - Gradient Color */
+      .cluster-marker {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      /* Popup styling */
+      .property-popup {
+        padding: 0;
+        min-width: 280px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .property-popup-image {
+        width: 100%;
+        height: 160px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .property-popup-content {
+        padding: 20px;
+      }
+
+      .property-popup h3 {
+        margin: 0 0 12px 0;
+        font-size: 18px;
+        color: #1c2452;
+        line-height: 1.4;
+      }
+
+      .property-popup .price {
+        font-size: 24px;
+        font-weight: 800;
+        color: #059669;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .property-popup .price-badge {
+        background: #f0f9ff;
+        color: #0369a1;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .property-popup .details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px 0;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .detail-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .detail-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1c2452;
+      }
+
+      .detail-label {
+        font-size: 12px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .property-popup .area-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
+        color: #0369a1;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .property-popup-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .property-popup a {
+        flex: 1;
+        text-align: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .property-popup a:hover {
+        background: linear-gradient(135deg, #5a6fd8, #6841a0);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .property-popup a.secondary {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .property-popup a.secondary:hover {
+        background: #e2e8f0;
+      }
+
+      /* Controls */
+      .map-controls {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 400;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .map-btn {
+        background: white;
+        border: none;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        font-size: 20px;
+        color: #1c2452;
+      }
+
+      .map-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        background: #f8fafc;
+      }
+
+      .map-btn.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+
+      /* Area Info Panel */
+      .area-info {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        z-index: 400;
+        background: rgba(5, 7, 27, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        max-width: 300px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        display: none;
+      }
+
+      .area-info.show {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .area-info h3 {
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 18px;
+      }
+
+      .area-info p {
+        color: #a9c7ff;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 15px;
+      }
+
+      .area-info-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .area-stat {
+        background: rgba(102, 126, 234, 0.1);
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .area-stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #667eea;
+      }
+
+      .area-stat-label {
+        font-size: 11px;
+        color: #a9c7ff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Search Results */
+      .search-results {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: rgba(5, 7, 27, 0.98);
+        border-radius: 12px;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        max-height: 400px;
+        overflow-y: auto;
+        display: none;
+        z-index: 1000;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+      }
+
+      .search-results.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .search-result-item {
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .search-result-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+      }
+
+      .search-result-item:last-child {
+        border-bottom: none;
+      }
+
+      .search-result-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #e9eefc;
+        margin-bottom: 5px;
+      }
+
+      .search-result-details {
+        display: flex;
+        gap: 15px;
+        font-size: 14px;
+        color: #a9c7ff;
+      }
+
+      /* Featured properties - UPDATED CSS */
+      .featured-section {
+        margin: 26px 0;
+        padding: 18px;
+        border-radius: 14px;
+        background: rgba(5, 7, 27, 0.7);
+        border: 1px solid rgba(102, 126, 234, 0.08);
+      }
+
+      .featured-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      /* NEW: Grid and Property Card Styles */
+      .featured-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .property-card {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(10, 12, 24, 0.55);
+        backdrop-filter: blur(10px);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .property-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        border-color: rgba(102, 126, 234, 0.2);
+      }
+
+      .property-media {
+        /* prevents layout shift + keeps a consistent image window */
+        aspect-ratio: 16 / 9;
+        background: rgba(255, 255, 255, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .property-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform: scale(1.02);
+        transition:
+          transform 250ms ease,
+          filter 250ms ease;
+        filter: saturate(1.05) contrast(1.05);
+      }
+
+      .property-card:hover .property-img {
+        transform: scale(1.06);
+      }
+
+      .property-body {
+        padding: 14px 14px 16px;
+      }
+
+      .property-title {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .property-price {
+        margin: 0 0 8px;
+        font-weight: 800;
+        color: #20c997;
+      }
+
+      .property-meta {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 13px;
+      }
+
+      /* Responsive */
+      @media (max-width: 1200px) {
+        .featured-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .hero h1 {
+          font-size: 3.5rem;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        /* Switch to single column layout on mobile/tablet */
+        body {
+          grid-template-columns: 1fr !important;
+          grid-template-rows: auto 1fr auto;
+        }
+
+        /* Sidebar becomes overlay */
+        .app-sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          transform: translateX(-100%);
+          min-width: 320px;
+          z-index: 1001;
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-sidebar.expanded {
+          transform: translateX(0);
+        }
+
+        /* Main content takes full width */
+        .main-content {
+          grid-column: 1;
+          grid-row: 2;
+        }
+
+        /* Footer in grid */
+        .site-footer {
+          grid-column: 1;
+          grid-row: 3;
+        }
+
+        /* Center galaxy on mobile */
+        .galaxy {
+          left: 50% !important;
+        }
+
+        /* Show mobile menu toggle */
+        .mobile-menu-toggle {
+          display: block;
+        }
+
+        /* Hide desktop toggle on mobile */
+        .sidebar-toggle {
+          display: none;
+        }
+
+        .hero h1 {
+          font-size: 3rem;
+        }
+
+        .featured-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        .hero {
+          padding: 60px 0 30px;
+        }
+
+        .hero-container {
+          padding: 0 20px;
+        }
+
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+
+        .hero .subtitle {
+          font-size: 1.1rem;
+          margin-bottom: 30px;
+        }
+
+        .galaxy-search-container {
+          max-width: 100%;
+        }
+
+        .map-section {
+          padding: 20px;
+        }
+
+        .map-container {
+          height: 450px;
+        }
+
+        .map-controls {
+          top: 10px;
+          right: 10px;
+        }
+
+        .map-btn {
+          width: 42px;
+          height: 42px;
+          font-size: 18px;
+        }
+
+        .home-marker {
+          width: 40px;
+          height: 40px;
+        }
+
+        .home-roof {
+          border-left-width: 16px;
+          border-right-width: 16px;
+          border-bottom-width: 14px;
+          top: 4px;
+        }
+
+        .home-body {
+          width: 28px;
+          height: 22px;
+          top: 18px;
+        }
+
+        .area-info {
+          max-width: calc(100% - 40px);
+        }
+
+        .location-button {
+          min-width: 110px;
+          height: 40px;
+        }
+
+        .location-button .button-text {
+          font-size: 11px;
+        }
+
+        .footer-container {
+          padding: 40px 20px 20px;
+        }
+
+        .footer-content {
+          margin-bottom: 40px;
+        }
+
+        .footer-bottom-content {
+          flex-direction: column;
+          text-align: center;
+          gap: 15px;
+        }
+
+        .footer-legal {
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .hero h1 {
+          font-size: 2rem;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .hero .subtitle {
+          font-size: 1rem;
+        }
+
+        .galaxy {
+          display: none;
+        }
+
+        .map-container {
+          height: 400px;
+        }
+
+        .property-popup {
+          min-width: 260px;
+        }
+
+        .property-popup-content {
+          padding: 15px;
+        }
+
+        .property-popup-actions {
+          flex-direction: column;
+        }
+
+        .area-filters {
+          overflow-x: auto;
+          justify-content: flex-start;
+          padding-bottom: 10px;
+        }
+
+        .loading-content {
+          width: 40px;
+          height: 40px;
+        }
+
+        .loading-content .liquid {
+          width: 10px;
+          height: 10px;
+        }
+
+        .featured-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .location-button {
+          min-width: 100px;
+          height: 38px;
+        }
+
+        .location-button .button-text {
+          font-size: 10px;
+        }
+
+        .footer-content {
+          gap: 30px;
+        }
+
+        .footer-legal {
+          gap: 15px;
+        }
+
+        .footer-legal a {
+          font-size: 12px;
+        }
+      }
+
+      /* ----- FOOTER (Grid Item) ----- */
+      .site-footer {
+        grid-column: 2;
+        grid-row: 3;
+        background: linear-gradient(180deg, #05071b 0%, #0a0c19 100%);
+        border-top: 1px solid rgba(102, 126, 234, 0.15);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .site-footer::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(102, 126, 234, 0.5),
+          transparent
+        );
+      }
+
+      .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 60px 20px 20px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .footer-content {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+        margin-bottom: 60px;
+      }
+
+      @media (max-width: 1024px) {
+        .footer-content {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 40px 30px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .footer-content {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+      }
+
+      .footer-section h4 {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        position: relative;
+        padding-bottom: 12px;
+      }
+
+      .footer-section h4::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 40px;
+        height: 2px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+      }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .footer-logo .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        flex-shrink: 0;
+      }
+
+      .footer-logo .logo-text h3 {
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #a9c7ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 5px 0;
+        line-height: 1;
+      }
+
+      .footer-logo .logo-text p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+
+      .footer-description {
+        color: #a9c7ff;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      .social-links {
+        display: flex;
+        gap: 15px;
+      }
+
+      .social-link {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        color: #a9c7ff;
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .social-link:hover {
+        background: rgba(102, 126, 234, 0.2);
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .footer-links li {
+        margin-bottom: 12px;
+      }
+
+      .footer-links a {
+        color: #a9c7ff;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .footer-links a::before {
+        content: "→";
+        margin-right: 8px;
+        opacity: 0;
+        transform: translateX(-5px);
+        transition: all 0.3s ease;
+        color: #667eea;
+      }
+
+      .footer-links a:hover {
+        color: #ffffff;
+        transform: translateX(5px);
+      }
+
+      .footer-links a:hover::before {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .contact-info {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .contact-info li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+        color: #a9c7ff;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .contact-info svg {
+        color: #667eea;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .footer-bottom {
+        border-top: 1px solid rgba(102, 126, 234, 0.1);
+        padding-top: 25px;
+      }
+
+      .footer-bottom-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-bottom p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 0;
+      }
+
+      .footer-legal {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+      }
+
+      .footer-legal a {
+        color: #a9c7ff;
+        text-decoration: none;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .footer-legal a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        width: 0;
+        height: 1px;
+        background: #667eea;
+        transition: width 0.3s ease;
+      }
+
+      .footer-legal a:hover {
+        color: #ffffff;
+      }
+
+      .footer-legal a:hover::after {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="galaxy"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <button
+      class="mobile-menu-toggle"
+      id="mobileMenuToggle"
+      aria-label="Open menu"
+    >
+      ☰
+    </button>
+
+    <!-- Beautiful Collapsible Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon">A</div>
+          <div class="logo-text">
+            <h1>Aria RealEstate</h1>
+            <p>Abuja Elite Properties</p>
+          </div>
+        </div>
+        <button
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          aria-label="Toggle sidebar"
+        >
+          ←
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+        <a href="aria_ai.html" class="sidebar-item" data-section="aria-ai">
+          <div class="sidebar-icon">🤖</div>
+          <span class="sidebar-label">Aria AI</span>
+          <div class="sidebar-tooltip">Aria AI</div>
+        </a>
+
+        <a
+          href="markets_insights.html"
+          class="sidebar-item"
+          data-section="markets-insights"
+        >
+          <div class="sidebar-icon">📈</div>
+          <span class="sidebar-label">Markets & Insights</span>
+          <div class="sidebar-tooltip">Markets & Insights</div>
+        </a>
+
+        <a
+          href="listings_services.html"
+          class="sidebar-item"
+          data-section="listings-services"
+        >
+          <div class="sidebar-icon">🏠</div>
+          <span class="sidebar-label">Listings & Services</span>
+          <div class="sidebar-tooltip">Listings & Services</div>
+        </a>
+
+        <a
+          href="company_brand.html"
+          class="sidebar-item"
+          data-section="company-brand"
+        >
+          <div class="sidebar-icon">🏢</div>
+          <span class="sidebar-label">Company & Brand</span>
+          <div class="sidebar-tooltip">Company & Brand</div>
+        </a>
+
+        <a
+          href="portfolio_management.html"
+          class="sidebar-item"
+          data-section="portfolio"
+        >
+          <div class="sidebar-icon">💼</div>
+          <span class="sidebar-label">Portfolio Management</span>
+          <div class="sidebar-tooltip">Portfolio Management</div>
+        </a>
+
+        <a
+          href="investment_tools.html"
+          class="sidebar-item"
+          data-section="investment"
+        >
+          <div class="sidebar-icon">💰</div>
+          <span class="sidebar-label">Investment Tools</span>
+          <div class="sidebar-tooltip">Investment Tools</div>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>v2.0 • Premium Edition</p>
+        <p style="margin-top: 5px; font-size: 11px; color: #667eea">
+          Luxury Real Estate
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- NEW HERO SECTION -->
+      <section class="hero">
+        <div class="stars" id="stars"></div>
+        <div class="luxury-overlay"></div>
+        <div class="hero-container">
+          <h1>
+            Luxury Properties
+            <div class="loading-content">
+              <div class="liquid"></div>
+              <div class="liquid"></div>
+              <div class="liquid"></div>
+              <div class="liquid"></div>
+            </div>
+          </h1>
+          <p class="subtitle">
+            Explore our exclusive collection of luxury real estate under the
+            stars. From modern penthouses to lavish villas, find your dream
+            property among the constellations.
+          </p>
+
+          <!-- Galaxy Search Bar - Centered below hero -->
+          <div class="galaxy-search-container" id="main">
+            <svg style="width: 0; height: 0">
+              <filter id="gooey">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="10" />
+                <feColorMatrix
+                  values="
+                    1 0 0 0 0
+                    0 1 0 0 0
+                    0 0 1 0 0
+                    0 0 0 20 -10
+                  "
+                />
+              </filter>
+            </svg>
+            <div class="stardust"></div>
+            <div class="cosmic-ring"></div>
+            <div class="starfield"></div>
+            <div class="nebula"></div>
+            <div id="cosmic-glow"></div>
+            <div id="input-mask"></div>
+            <div id="search-icon">🔍</div>
+            <input
+              type="text"
+              class="galaxy-input"
+              id="propertySearch"
+              placeholder="Search properties..."
+              autocomplete="off"
+            />
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Container for main content -->
+      <div class="container" id="mainContainer">
+        <!-- MAP SECTION -->
+        <section class="map-section">
+          <div class="map-header">
+            <div>
+              <h3>
+                Click on any home icon to explore premium properties in elite
+                Abuja neighborhoods
+              </h3>
+            </div>
+          </div>
+
+          <!-- Area Filters with New Button Design -->
+          <div class="area-filters" id="areaFilters">
+            <!-- Will be populated by JavaScript -->
+          </div>
+
+          <!-- Map Container -->
+          <div class="map-container">
+            <!-- Loading State -->
+            <div class="map-loading" id="mapLoading">
+              <div class="spinner"></div>
+              <p>Loading Abuja property map...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="map-error" id="mapError" style="display: none">
+              <svg
+                width="48"
+                height="48"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.314 16.5c-.77.833.192 2.5 1.732 2.5z"
+                ></path>
+              </svg>
+              <p>
+                Map could not be loaded. Please check your connection and try
+                again.
+              </p>
+              <div
+                class="stat-card-container"
+                style="margin-top: 15px; height: 45px; min-width: 120px"
+              >
+                <div
+                  class="stat-card"
+                  style="padding: 0.5em 1em; cursor: pointer"
+                  onclick="window.location.reload()"
+                >
+                  <div class="stat-value" style="font-size: 1em">Retry</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- The Map -->
+            <div id="listingsMap"></div>
+
+            <!-- Map Controls -->
+            <div class="map-controls">
+              <button
+                class="map-btn"
+                id="locateBtn"
+                title="Find my location"
+                aria-label="Find my location"
+              >
+                <span>📍</span>
+              </button>
+              <button
+                class="map-btn"
+                id="resetViewBtn"
+                title="Reset view"
+                aria-label="Reset map view"
+              >
+                <span>↺</span>
+              </button>
+              <button
+                class="map-btn"
+                id="zoomInBtn"
+                title="Zoom in"
+                aria-label="Zoom in"
+              >
+                <span>+</span>
+              </button>
+              <button
+                class="map-btn"
+                id="zoomOutBtn"
+                title="Zoom out"
+                aria-label="Zoom out"
+              >
+                <span>−</span>
+              </button>
+            </div>
+
+            <!-- Area Info Panel -->
+            <div class="area-info" id="areaInfo">
+              <h3 id="areaTitle">Maitama</h3>
+              <p id="areaDescription">
+                The most prestigious neighborhood in Abuja, known for its
+                diplomatic residences and luxury properties.
+              </p>
+              <div class="area-info-stats">
+                <div class="area-stat">
+                  <div class="area-stat-value" id="areaPropertyCount">5</div>
+                  <div class="area-stat-label">Properties</div>
+                </div>
+                <div class="area-stat">
+                  <div class="area-stat-value" id="areaAvgPrice">₦850M</div>
+                  <div class="area-stat-label">Avg Price</div>
+                </div>
+                <div class="area-stat">
+                  <div class="area-stat-value" id="areaMinPrice">₦450M</div>
+                  <div class="area-stat-label">From</div>
+                </div>
+                <div class="area-stat">
+                  <div class="area-stat-value" id="areaMaxPrice">₦2.5B</div>
+                  <div class="area-stat-label">To</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURED PROPERTIES - UPDATED STRUCTURE -->
+        <section class="featured-section" aria-labelledby="featuredTitle">
+          <div class="featured-header">
+            <h2
+              id="featuredTitle"
+              style="
+                margin: 0;
+                font-size: 20px;
+                font-weight: 800;
+                color: #eaf2ff;
+              "
+            >
+              Featured Properties
+            </h2>
+            <div style="color: #9fb6ff; font-size: 13px">
+              Hand-picked luxurious homes — 20 listings
+            </div>
+          </div>
+
+          <div class="featured-grid" id="featuredGrid">
+            <!-- Cards will be rendered here by JavaScript with new structure -->
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer Section -->
+      <footer class="site-footer">
+        <div class="footer-container">
+          <div class="footer-content">
+            <div class="footer-section">
+              <div class="footer-logo">
+                <div class="logo-icon">A</div>
+                <div class="logo-text">
+                  <h3>Aria RealEstate</h3>
+                  <p>Abuja Elite Properties</p>
+                </div>
+              </div>
+              <p class="footer-description">
+                Premium luxury real estate brokerage specializing in Abuja's
+                most exclusive properties. Connecting discerning clients with
+                exceptional homes.
+              </p>
+              <div class="social-links">
+                <a href="#" aria-label="Instagram" class="social-link">
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
+                    />
+                  </svg>
+                </a>
+                <a href="#" aria-label="Twitter" class="social-link">
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.213c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"
+                    />
+                  </svg>
+                </a>
+                <a href="#" aria-label="LinkedIn" class="social-link">
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                    />
+                  </svg>
+                </a>
+                <a href="#" aria-label="Facebook" class="social-link">
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="footer-section">
+              <h4>Quick Links</h4>
+              <ul class="footer-links">
+                <li><a href="#">Browse Properties</a></li>
+                <li><a href="#">Sell Your Property</a></li>
+                <li><a href="#">Investment Opportunities</a></li>
+                <li><a href="#">Neighborhood Guides</a></li>
+                <li><a href="#">Market Reports</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-section">
+              <h4>Services</h4>
+              <ul class="footer-links">
+                <li><a href="#">Luxury Home Sales</a></li>
+                <li><a href="#">Property Management</a></li>
+                <li><a href="#">Real Estate Investment</a></li>
+                <li><a href="#">Home Staging</a></li>
+                <li><a href="#">Property Valuation</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-section">
+              <h4>Contact Info</h4>
+              <ul class="contact-info">
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 a2.5 2.5 0 010 5z"
+                    />
+                  </svg>
+                  <span>Plot 123, Diplomatic Drive, Central Area, Abuja</span>
+                </li>
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                    />
+                  </svg>
+                  <span>info@aria-realestate.com</span>
+                </li>
+                <li>
+                  <svg
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+                    />
+                  </svg>
+                  <span>+234 801 234 5678</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <div class="footer-bottom-content">
+              <p>
+                &copy; 2024 Aria RealEstate. All rights reserved. | Abuja Luxury
+                Properties
+              </p>
+              <div class="footer-legal">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Disclaimer</a>
+                <a href="#">Site Map</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Leaflet Marker Cluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script>
+      // Configuration for Abuja
+      const CONFIG = {
+        initialCenter: [9.0765, 7.3986], // Abuja coordinates
+        initialZoom: 12,
+        useClustering: true,
+        tileLayer: {
+          url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors",
+        },
+      };
+
+      // Abuja Elite Areas with descriptions
+      const ABUJA_AREAS = {
+        maitama: {
+          name: "Maitama",
+          description:
+            "The most prestigious neighborhood in Abuja, home to diplomatic missions, government officials, and luxury estates. Features wide streets, manicured gardens, and exclusive security.",
+          center: [9.088, 7.513],
+          color: "#667eea",
+          properties: [],
+        },
+        asokoro: {
+          name: "Asokoro",
+          description:
+            "Exclusive residential area known for its hillside mansions, panoramic city views, and proximity to the Presidential Villa. Popular with top government officials and business executives.",
+          center: [9.05, 7.52],
+          color: "#667eea",
+          properties: [],
+        },
+        wuse2: {
+          name: "Wuse II",
+          description:
+            "Upscale commercial and residential district with luxury apartments, fine dining, and high-end shopping. Perfect for expatriates and business professionals.",
+          center: [9.08, 7.48],
+          color: "#667eea",
+          properties: [],
+        },
+        garki2: {
+          name: "Garki II",
+          description:
+            "Prime commercial district transitioning into luxury residential area. Features modern apartments, international schools, and premium amenities.",
+          center: [9.05, 7.49],
+          color: "#667eea",
+          properties: [],
+        },
+        guzape: {
+          name: "Guzape",
+          description:
+            "Emerging luxury district with contemporary architecture, gated communities, and modern amenities. Popular with young professionals and diplomats.",
+          center: [9.06, 7.5],
+          color: "#667eea",
+          properties: [],
+        },
+        jabi: {
+          name: "Jabi",
+          description:
+            "Lakeside luxury area featuring waterfront properties, modern apartments, and proximity to Jabi Lake and shopping malls.",
+          center: [9.07, 7.42],
+          color: "#667eea",
+          properties: [],
+        },
+        utako: {
+          name: "Utako",
+          description:
+            "Modern business and residential district with luxury apartments, office complexes, and upscale shopping centers.",
+          center: [9.09, 7.44],
+          color: "#667eea",
+          properties: [],
+        },
+      };
+
+      // 20 Luxury Properties in Abuja's Elite Areas
+      const properties = [
+        {
+          id: "ABJ-001",
+          title: "Presidential Villa-Style Mansion",
+          area: "maitama",
+          lat: 9.0885,
+          lng: 7.5142,
+          price: "₦2,500,000,000",
+          priceValue: 2500000000,
+          bedrooms: 8,
+          bathrooms: 10,
+          sqft: "15,000",
+          type: "Luxury Villa",
+          status: "For Sale",
+          year: 2022,
+          features: [
+            "Swimming Pool",
+            "Helipad",
+            "Wine Cellar",
+            "Home Theater",
+            "Smart Home",
+          ],
+          url: "/property/ABJ-001",
+          category: "luxury",
+          image: "/Assets/property10.png",
+        },
+        {
+          id: "ABJ-002",
+          title: "Modern Hilltop Residence",
+          area: "asokoro",
+          lat: 9.0512,
+          lng: 7.5215,
+          price: "₦1,800,000,000",
+          priceValue: 1800000000,
+          bedrooms: 6,
+          bathrooms: 7,
+          sqft: "12,000",
+          type: "Hilltop Mansion",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Panoramic Views",
+            "Elevator",
+            "Solar Power",
+            "Guest House",
+          ],
+          url: "/property/ABJ-002",
+          category: "luxury",
+          image: "/Assets/property9.png",
+        },
+        {
+          id: "ABJ-003",
+          title: "Diplomatic Luxury Apartment",
+          area: "wuse2",
+          lat: 9.0815,
+          lng: 7.4823,
+          price: "₦850,000,000",
+          priceValue: 850000000,
+          bedrooms: 5,
+          bathrooms: 5,
+          sqft: "8,500",
+          type: "Penthouse",
+          status: "For Sale",
+          year: 2021,
+          features: [
+            "Rooftop Garden",
+            "Concierge",
+            "Gym",
+            "Underground Parking",
+          ],
+          url: "/property/ABJ-003",
+          category: "premium",
+          image: "/Assets/property8.png",
+        },
+        {
+          id: "ABJ-004",
+          title: "Executive Townhouse",
+          area: "garki2",
+          lat: 9.0523,
+          lng: 7.4921,
+          price: "₦650,000,000",
+          priceValue: 650000000,
+          bedrooms: 4,
+          bathrooms: 4,
+          sqft: "6,500",
+          type: "Townhouse",
+          status: "For Sale",
+          year: 2020,
+          features: ["Private Garden", "Study", "Staff Quarters", "Security"],
+          url: "/property/ABJ-004",
+          category: "premium",
+          image: "/Assets/property7.png",
+        },
+        {
+          id: "ABJ-005",
+          title: "Contemporary Designer Home",
+          area: "guzape",
+          lat: 9.0618,
+          lng: 7.5027,
+          price: "₦750,000,000",
+          priceValue: 750000000,
+          bedrooms: 5,
+          bathrooms: 5,
+          sqft: "7,200",
+          type: "Modern Villa",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Smart Home",
+            "Home Office",
+            "EV Charging",
+            "Landscaped Garden",
+          ],
+          url: "/property/ABJ-005",
+          category: "premium",
+          image: "/Assets/property6.png",
+        },
+        {
+          id: "ABJ-006",
+          title: "Waterfront Luxury Villa",
+          area: "jabi",
+          lat: 9.0715,
+          lng: 7.4218,
+          price: "₦1,200,000,000",
+          priceValue: 1200000000,
+          bedrooms: 7,
+          bathrooms: 8,
+          sqft: "10,500",
+          type: "Waterfront Villa",
+          status: "For Sale",
+          year: 2022,
+          features: [
+            "Private Dock",
+            "Infinity Pool",
+            "Boat House",
+            "Guest Cottage",
+          ],
+          url: "/property/ABJ-006",
+          category: "luxury",
+          image: "/Assets/property5.png",
+        },
+        {
+          id: "ABJ-007",
+          title: "Skyline Penthouse",
+          area: "utako",
+          lat: 9.0912,
+          lng: 7.4415,
+          price: "₦950,000,000",
+          priceValue: 950000000,
+          bedrooms: 5,
+          bathrooms: 5,
+          sqft: "9,000",
+          type: "Penthouse",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "360° Views",
+            "Private Elevator",
+            "Wine Room",
+            "Smart Glass",
+          ],
+          url: "/property/ABJ-007",
+          category: "luxury",
+          image: "/Assets/property4.png",
+        },
+        {
+          id: "ABJ-008",
+          title: "Gated Estate Mansion",
+          area: "maitama",
+          lat: 9.0867,
+          lng: 7.5118,
+          price: "₦1,500,000,000",
+          priceValue: 1500000000,
+          bedrooms: 6,
+          bathrooms: 7,
+          sqft: "11,000",
+          type: "Estate Home",
+          status: "For Sale",
+          year: 2021,
+          features: ["Gated Community", "Tennis Court", "Gazebo", "Fountain"],
+          url: "/property/ABJ-008",
+          category: "luxury",
+          image: "/Assets/property3.png",
+        },
+        {
+          id: "ABJ-009",
+          title: "Luxury Duplex Apartment",
+          area: "wuse2",
+          lat: 9.0792,
+          lng: 7.4815,
+          price: "₦450,000,000",
+          priceValue: 450000000,
+          bedrooms: 3,
+          bathrooms: 3,
+          sqft: "5,500",
+          type: "Duplex",
+          status: "For Sale",
+          year: 2022,
+          features: [
+            "Balcony",
+            "Modern Kitchen",
+            "Smart Home",
+            "24/7 Security",
+          ],
+          url: "/property/ABJ-009",
+          category: "premium",
+          image: "/Assets/property2.png",
+        },
+        {
+          id: "ABJ-010",
+          title: "Hillside Contemporary Villa",
+          area: "asokoro",
+          lat: 9.0489,
+          lng: 7.5192,
+          price: "₦1,100,000,000",
+          priceValue: 1100000000,
+          bedrooms: 5,
+          bathrooms: 6,
+          sqft: "9,800",
+          type: "Hillside Villa",
+          status: "For Sale",
+          year: 2023,
+          features: ["City Views", "Infinity Pool", "Home Gym", "Solar"],
+          url: "/property/ABJ-010",
+          category: "luxury",
+          image: "/Assets/property1.png",
+        },
+        {
+          id: "ABJ-011",
+          title: "Executive Garden Apartment",
+          area: "garki2",
+          lat: 9.0495,
+          lng: 7.4912,
+          price: "₦380,000,000",
+          priceValue: 380000000,
+          bedrooms: 3,
+          bathrooms: 3,
+          sqft: "4,800",
+          type: "Apartment",
+          status: "For Sale",
+          year: 2021,
+          features: ["Garden", "Covered Parking", "Concierge", "Play Area"],
+          url: "/property/ABJ-011",
+          category: "premium",
+          image: "/Assets/property20.png",
+        },
+        {
+          id: "ABJ-012",
+          title: "Modern Architectural Masterpiece",
+          area: "guzape",
+          lat: 9.0587,
+          lng: 7.5015,
+          price: "₦680,000,000",
+          priceValue: 680000000,
+          bedrooms: 4,
+          bathrooms: 4,
+          sqft: "6,800",
+          type: "Contemporary Home",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Open Plan",
+            "Rooftop Terrace",
+            "Home Office",
+            "Smart Lighting",
+          ],
+          url: "/property/ABJ-012",
+          category: "premium",
+          image: "/Assets/property19.png",
+        },
+        {
+          id: "ABJ-013",
+          title: "Lakefront Luxury Residence",
+          area: "jabi",
+          lat: 9.0698,
+          lng: 7.4234,
+          price: "₦850,000,000",
+          priceValue: 850000000,
+          bedrooms: 4,
+          bathrooms: 5,
+          sqft: "8,200",
+          type: "Lakefront Home",
+          status: "For Sale",
+          year: 2022,
+          features: [
+            "Lake Views",
+            "Private Beach",
+            "Boat Slip",
+            "Outdoor Kitchen",
+          ],
+          url: "/property/ABJ-013",
+          category: "luxury",
+          image: "/Assets/property18.png",
+        },
+        {
+          id: "ABJ-014",
+          title: "Business Executive Apartment",
+          area: "utako",
+          lat: 9.0889,
+          lng: 7.4398,
+          price: "₦420,000,000",
+          priceValue: 420000000,
+          bedrooms: 3,
+          bathrooms: 3,
+          sqft: "5,200",
+          type: "Executive Apartment",
+          status: "For Sale",
+          year: 2022,
+          features: [
+            "Business Center",
+            "Meeting Room",
+            "High-Speed Internet",
+            "Secure Parking",
+          ],
+          url: "/property/ABJ-014",
+          category: "premium",
+          image: "/Assets/property17.png",
+        },
+        {
+          id: "ABJ-015",
+          title: "Ultimate Luxury Estate",
+          area: "maitama",
+          lat: 9.0854,
+          lng: 7.5098,
+          price: "₦3,200,000,000",
+          priceValue: 3200000000,
+          bedrooms: 10,
+          bathrooms: 12,
+          sqft: "18,000",
+          type: "Luxury Estate",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Indoor Pool",
+            "Cinema",
+            "Spa",
+            "Guest Villa",
+            "Garage for 8 cars",
+          ],
+          url: "/property/ABJ-015",
+          category: "luxury",
+          image: "/Assets/property16.png",
+        },
+        {
+          id: "ABJ-016",
+          title: "Premium Garden Residence",
+          area: "maitama",
+          lat: 9.0875,
+          lng: 7.5155,
+          price: "₦1,350,000,000",
+          priceValue: 1350000000,
+          bedrooms: 6,
+          bathrooms: 6,
+          sqft: "9,500",
+          type: "Garden Villa",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Botanical Garden",
+            "Koi Pond",
+            "Guest Suite",
+            "Home Theater",
+          ],
+          url: "/property/ABJ-016",
+          category: "luxury",
+          image: "/Assets/property15.png",
+        },
+        {
+          id: "ABJ-017",
+          title: "Luxury Residential Complex",
+          area: "asokoro",
+          lat: 9.0505,
+          lng: 7.5208,
+          price: "₦920,000,000",
+          priceValue: 920000000,
+          bedrooms: 5,
+          bathrooms: 5,
+          sqft: "8,800",
+          type: "Luxury Complex",
+          status: "For Sale",
+          year: 2022,
+          features: ["Community Pool", "Security Gate", "Gym", "Tennis Court"],
+          url: "/property/ABJ-017",
+          category: "premium",
+          image: "/Assets/property14.png",
+        },
+        {
+          id: "ABJ-018",
+          title: "Modern Minimalist Estate",
+          area: "guzape",
+          lat: 9.0625,
+          lng: 7.5035,
+          price: "₦890,000,000",
+          priceValue: 890000000,
+          bedrooms: 5,
+          bathrooms: 5,
+          sqft: "8,400",
+          type: "Minimalist Home",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Clean Lines",
+            "Large Windows",
+            "Green Roof",
+            "Modern Kitchen",
+          ],
+          url: "/property/ABJ-018",
+          category: "premium",
+          image: "/Assets/property13.png",
+        },
+        {
+          id: "ABJ-019",
+          title: "Premium Waterside Villa",
+          area: "jabi",
+          lat: 9.0725,
+          lng: 7.4225,
+          price: "₦1,050,000,000",
+          priceValue: 1050000000,
+          bedrooms: 5,
+          bathrooms: 6,
+          sqft: "9,200",
+          type: "Waterside Villa",
+          status: "For Sale",
+          year: 2022,
+          features: ["Lake Access", "Sunset Views", "Deck", "Water Sports"],
+          url: "/property/ABJ-019",
+          category: "luxury",
+          image: "/Assets/property12.png",
+        },
+        {
+          id: "ABJ-020",
+          title: "Exclusive Central Mansion",
+          area: "wuse2",
+          lat: 9.0805,
+          lng: 7.4835,
+          price: "₦1,100,000,000",
+          priceValue: 1100000000,
+          bedrooms: 6,
+          bathrooms: 6,
+          sqft: "10,200",
+          type: "Central Mansion",
+          status: "For Sale",
+          year: 2023,
+          features: [
+            "Central Location",
+            "Modern Design",
+            "Luxury Finishes",
+            "Smart Automation",
+          ],
+          url: "/property/ABJ-020",
+          category: "luxury",
+          image: "/Assets/property11.png",
+        },
+      ];
+
+      // Your Unsplash PAGE URLs (what you pasted)
+      const unsplashPageUrls = [
+        "https://unsplash.com/photos/modern-white-mansion-stands-amidst-lush-greenery-MCwo7Qtjf3U",
+        "https://unsplash.com/photos/houses-surrounded-with-plants-vbSRUrNm3Ik",
+        "https://unsplash.com/photos/a-white-house-with-a-lot-of-windows-and-balconies-GzNIJbymj_E",
+        "https://unsplash.com/photos/modern-home-with-a-rooftop-terrace-TTvjeEHpwT8",
+        "https://unsplash.com/photos/white-and-grey-concrete-building-near-swimming-pool-under-clear-sky-during-daytime-2d4lAQAlbDA",
+        "https://unsplash.com/photos/white-concrete-building-under-blue-sky-during-daytime-mR1CIDduGLc",
+        "https://unsplash.com/photos/a-large-white-house-with-a-pool-in-front-of-it-s7cAPTHjcRQ",
+        "https://unsplash.com/photos/3d-render-modern-building-exterior-Z-n43D2U1VY",
+        "https://unsplash.com/photos/modern-house-beside-a-calm-pool-9wuR1m5sykw",
+        "https://unsplash.com/photos/luxurious-modern-house-with-a-beautiful-pool-oJI33-cVR-E",
+        "https://unsplash.com/photos/a-white-house-with-a-pool-and-a-hammock-in-front-of-it-ZnXtEOTo_xo",
+        "https://unsplash.com/photos/a-house-with-a-swimming-pool-in-front-of-it-LzBw9mPwJKg",
+        "https://unsplash.com/photos/a-house-with-a-pool-in-the-yard-gLyBSJqGyk4",
+        "https://unsplash.com/photos/3d-render-modern-building-exterior-SqbAuxDS8fI",
+        "https://unsplash.com/photos/solar-panels-on-roof-and-backyard-of-a-luxury-house-6YIuixAjoPQ",
+        "https://unsplash.com/photos/modern-house-with-solar-panels-gHd2QIh1Z6U",
+        "https://unsplash.com/photos/modern-house-bathed-in-golden-light-L7QWOs3YYXY",
+        "https://unsplash.com/photos/a-modern-house-with-a-beautiful-yard-ofKX7wB_CwA",
+        "https://unsplash.com/photos/a-person-sitting-in-a-hammock-in-front-of-a-house-ANrt61nRyqI",
+        "https://unsplash.com/photos/luxurious-modern-house-with-a-pool-and-palm-trees-ywBPxhRFlWE",
+        "https://unsplash.com/photos/modern-luxurious-mansion-with-a-pool-and-palm-trees-4GL_6xnM-UY",
+      ];
+
+      // Convert Unsplash PAGE url -> direct CDN image url
+      function unsplashPageToImage(url, { w = 900, q = 80 } = {}) {
+        // Photo ID is the last "-" segment
+        // e.g. "...-MCwo7Qtjf3U" => "MCwo7Qtjf3U"
+        const id = url.trim().split("-").pop();
+        return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=${q}`;
+      }
+
+      // A tiny inline SVG fallback (never broken)
+      const FALLBACK_SVG =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(`
+          <svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675'>
+            <defs>
+              <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+                <stop offset='0' stop-color='#0b1020'/>
+                <stop offset='1' stop-color='#1b1f3a'/>
+              </linearGradient>
+            </defs>
+            <rect width='100%' height='100%' fill='url(#g)'/>
+            <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle'
+              fill='rgba(255,255,255,0.75)' font-family='Arial' font-size='34'>
+              Property Image
+            </text>
+          </svg>
+        `);
+
+      // Build working image URLs
+      const imageUrls = unsplashPageUrls.map((u) => unsplashPageToImage(u));
+
+      // Global variables
+      let map;
+      let markersLayer;
+      let allMarkers = [];
+      let activeMarker = null;
+      let currentArea = null;
+      let areaPolygons = {};
+      let searchTimeout;
+
+      // Initialize the application
+      document.addEventListener("DOMContentLoaded", function () {
+        try {
+          // Create starfield effect
+          createStars();
+
+          // Group properties by area
+          properties.forEach((property) => {
+            if (ABUJA_AREAS[property.area]) {
+              ABUJA_AREAS[property.area].properties.push(property);
+            }
+          });
+
+          initMap();
+          setupAreaFilters();
+          setupEventListeners();
+          setupSearch();
+          // Render featured properties and initialize sidebar
+          renderFeaturedProperties();
+          setupSidebar();
+
+          // Hide loading after delay
+          setTimeout(() => {
+            document.getElementById("mapLoading").style.display = "none";
+          }, 1000);
+        } catch (error) {
+          showError();
+          console.error("Map initialization failed:", error);
+        }
+      });
+
+      // Create starfield effect
+      function createStars() {
+        const starsContainer = document.getElementById("stars");
+        if (!starsContainer) return;
+
+        const numberOfStars = 200;
+
+        for (let i = 0; i < numberOfStars; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.animationDelay = Math.random() * 4 + "s";
+          star.style.animationDuration = Math.random() * 3 + 3 + "s";
+          starsContainer.appendChild(star);
+        }
+      }
+
+      // Initialize the map
+      function initMap() {
+        // Create the map
+        map = L.map("listingsMap", {
+          zoomControl: false,
+          scrollWheelZoom: true,
+          dragging: true,
+        }).setView(CONFIG.initialCenter, CONFIG.initialZoom);
+
+        // Add OpenStreetMap tiles with a custom style
+        L.tileLayer(CONFIG.tileLayer.url, {
+          maxZoom: CONFIG.tileLayer.maxZoom,
+          attribution: CONFIG.tileLayer.attribution,
+        }).addTo(map);
+
+        // Create custom home icon
+        const createHomeIcon = (category = "premium") => {
+          const categoryClass = category === "luxury" ? "luxury" : "premium";
+          return L.divIcon({
+            className: "home-icon",
+            html: `
+                        <div class="home-marker ${categoryClass}" 
+                             role="button" 
+                             tabindex="0"
+                             aria-label="View property">
+                            <div class="home-roof"></div>
+                            <div class="home-body">
+                                <div class="home-door"></div>
+                            </div>
+                        </div>
+                    `,
+            iconSize: [48, 48],
+            iconAnchor: [24, 48],
+          });
+        };
+
+        // Create markers layer with clustering
+        markersLayer = L.markerClusterGroup({
+          maxClusterRadius: 80,
+          spiderfyOnMaxZoom: true,
+          showCoverageOnHover: false,
+          iconCreateFunction: createClusterIcon,
+        });
+        map.addLayer(markersLayer);
+
+        // Add markers for each property
+        properties.forEach((property, index) => {
+          const marker = L.marker([property.lat, property.lng], {
+            icon: createHomeIcon(property.category),
+            title: property.title,
+            alt: property.title,
+            riseOnHover: true,
+          });
+
+          // Store marker reference
+          marker.propertyData = property;
+          allMarkers.push(marker);
+
+          // Bind popup
+          marker.bindPopup(createPopupContent(property, index), {
+            closeButton: true,
+            className: "property-popup",
+            maxWidth: 320,
+            minWidth: 280,
+          });
+
+          // Add hover effects
+          let hoverTimeout;
+          marker.on("mouseover", function () {
+            clearTimeout(hoverTimeout);
+            this.openPopup();
+            highlightArea(property.area);
+          });
+
+          marker.on("mouseout", function () {
+            hoverTimeout = setTimeout(() => {
+              if (!this.getPopup().isOpen()) {
+                unhighlightArea();
+              }
+              this.closePopup();
+            }, 300);
+          });
+
+          // Click handler
+          marker.on("click", function (e) {
+            setActiveMarker(this, property.id);
+
+            // Navigate after delay
+            setTimeout(() => {
+              window.open(property.url, "_blank", "noopener,noreferrer");
+            }, 200);
+          });
+
+          // Add to layer
+          markersLayer.addLayer(marker);
+        });
+
+        // Add area boundaries (approximate circles for visualization)
+        Object.keys(ABUJA_AREAS).forEach((areaKey) => {
+          const area = ABUJA_AREAS[areaKey];
+          if (area.properties.length > 0) {
+            // Create a circle to represent the area
+            const circle = L.circle(area.center, {
+              color: area.color,
+              fillColor: area.color,
+              fillOpacity: 0.1,
+              radius: 800,
+              weight: 2,
+              interactive: false,
+            }).addTo(map);
+
+            areaPolygons[areaKey] = circle;
+          }
+        });
+
+        // Fit bounds to show all markers
+        if (properties.length > 0) {
+          const bounds = L.latLngBounds(properties.map((p) => [p.lat, p.lng]));
+          map.fitBounds(bounds, { padding: [80, 80] });
+        }
+
+        // Map event listeners
+        map.on("zoomend", function () {});
+        map.on("moveend", function () {});
+        map.on("click", unhighlightArea);
+
+        // Handle window resize
+        window.addEventListener(
+          "resize",
+          debounce(() => {
+            map.invalidateSize();
+          }, 250),
+        );
+      }
+
+      // Setup search functionality
+      function setupSearch() {
+        const searchInput = document.getElementById("propertySearch");
+        const searchResults = document.getElementById("searchResults");
+
+        searchInput.addEventListener("input", function (e) {
+          clearTimeout(searchTimeout);
+
+          const query = e.target.value.toLowerCase().trim();
+
+          if (query.length < 2) {
+            searchResults.classList.remove("show");
+            return;
+          }
+
+          searchTimeout = setTimeout(() => {
+            const results = properties.filter((property) => {
+              return (
+                property.title.toLowerCase().includes(query) ||
+                property.area.toLowerCase().includes(query) ||
+                property.type.toLowerCase().includes(query) ||
+                ABUJA_AREAS[property.area].name.toLowerCase().includes(query) ||
+                property.price.toLowerCase().includes(query)
+              );
+            });
+
+            displaySearchResults(results, query);
+          }, 300);
+        });
+
+        // Close results when clicking outside
+        document.addEventListener("click", function (e) {
+          if (
+            !searchInput.contains(e.target) &&
+            !searchResults.contains(e.target)
+          ) {
+            searchResults.classList.remove("show");
+          }
+        });
+      }
+
+      // Display search results
+      function displaySearchResults(results, query) {
+        const searchResults = document.getElementById("searchResults");
+
+        if (results.length === 0) {
+          searchResults.innerHTML = `
+                    <div class="search-result-item">
+                        <div class="search-result-title">No properties found for "${query}"</div>
+                        <div class="search-result-details">Try a different search term</div>
+                    </div>
+                `;
+        } else {
+          searchResults.innerHTML = results
+            .map(
+              (property) => `
+                    <div class="search-result-item" data-property-id="${property.id}">
+                        <div class="search-result-title">${highlightText(property.title, query)}</div>
+                        <div class="search-result-details">
+                            <span>${ABUJA_AREAS[property.area].name}</span>
+                            <span>${property.price}</span>
+                            <span>${property.bedrooms} bed, ${property.bathrooms} bath</span>
+                        </div>
+                    </div>
+                `,
+            )
+            .join("");
+
+          // Add click handlers to result items
+          searchResults
+            .querySelectorAll(".search-result-item")
+            .forEach((item) => {
+              item.addEventListener("click", function () {
+                const propertyId = this.dataset.propertyId;
+                const property = properties.find((p) => p.id === propertyId);
+                if (property) {
+                  // Zoom to property
+                  map.setView([property.lat, property.lng], 16);
+
+                  // Find and open marker popup
+                  const marker = allMarkers.find(
+                    (m) => m.propertyData.id === propertyId,
+                  );
+                  if (marker) {
+                    marker.openPopup();
+                    setActiveMarker(marker, propertyId);
+                  }
+
+                  // Close search results
+                  searchResults.classList.remove("show");
+                  searchInput.value = property.title;
+                }
+              });
+            });
+        }
+
+        searchResults.classList.add("show");
+      }
+
+      // Highlight matching text in search results
+      function highlightText(text, query) {
+        if (!query) return text;
+        const regex = new RegExp(`(${query})`, "gi");
+        return text.replace(
+          regex,
+          '<span style="color: #667eea; font-weight: bold;">$1</span>',
+        );
+      }
+
+      // Setup area filter buttons with new design
+      function setupAreaFilters() {
+        const filtersContainer = document.getElementById("areaFilters");
+
+        // Add "All Areas" button
+        const allButton = createLocationButton("All Areas", "all");
+        allButton.classList.add("active");
+        allButton.addEventListener("click", (e) => filterByArea("all", e));
+        filtersContainer.appendChild(allButton);
+
+        // Add buttons for each area with properties
+        Object.keys(ABUJA_AREAS).forEach((areaKey) => {
+          const area = ABUJA_AREAS[areaKey];
+          if (area.properties.length > 0) {
+            const button = createLocationButton(
+              `${area.name} (${area.properties.length})`,
+              areaKey,
+            );
+            button.addEventListener("click", (e) => filterByArea(areaKey, e));
+            filtersContainer.appendChild(button);
+          }
+        });
+      }
+
+      // Create location button with new design
+      function createLocationButton(text, areaKey) {
+        const button = document.createElement("button");
+        button.className = "location-button";
+        button.dataset.area = areaKey;
+
+        button.innerHTML = `
+                <span class="button-glow">
+                    <span class="button-glow-inner">
+                        <span class="glow-blob"></span>
+                    </span>
+                </span>
+                <span class="button-border">
+                    <span class="border-glow"></span>
+                </span>
+                <span class="button-content">
+                    <span class="button-text">${text}</span>
+                </span>
+            `;
+
+        return button;
+      }
+
+      // Filter properties by area
+      function filterByArea(areaKey, event) {
+        // Update button states
+        document.querySelectorAll(".location-button").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.currentTarget.classList.add("active");
+
+        if (areaKey === "all") {
+          // Show all markers
+          markersLayer.clearLayers();
+          allMarkers.forEach((marker) => {
+            markersLayer.addLayer(marker);
+          });
+          unhighlightArea();
+          return;
+        }
+
+        const area = ABUJA_AREAS[areaKey];
+        if (area) {
+          // Filter markers
+          markersLayer.clearLayers();
+          const areaMarkers = allMarkers.filter(
+            (marker) => marker.propertyData.area === areaKey,
+          );
+          areaMarkers.forEach((marker) => {
+            markersLayer.addLayer(marker);
+          });
+
+          // Zoom to area
+          map.setView(area.center, 14);
+
+          // Show area info
+          showAreaInfo(areaKey);
+
+          // Highlight area
+          highlightArea(areaKey, true);
+        }
+      }
+
+      // Highlight an area on the map
+      function highlightArea(areaKey, permanent = false) {
+        if (areaPolygons[areaKey]) {
+          areaPolygons[areaKey].setStyle({
+            fillOpacity: 0.2,
+            weight: 3,
+          });
+
+          if (permanent) {
+            currentArea = areaKey;
+          }
+        }
+
+        if (permanent) {
+          showAreaInfo(areaKey);
+        }
+      }
+
+      // Unhighlight area
+      function unhighlightArea() {
+        if (currentArea && areaPolygons[currentArea]) {
+          areaPolygons[currentArea].setStyle({
+            fillOpacity: 0.1,
+            weight: 2,
+          });
+          currentArea = null;
+        }
+
+        // Hide area info panel
+        document.getElementById("areaInfo").classList.remove("show");
+      }
+
+      // Show area information panel
+      function showAreaInfo(areaKey) {
+        const area = ABUJA_AREAS[areaKey];
+        if (!area) return;
+
+        const areaInfo = document.getElementById("areaInfo");
+        const propertiesInArea = area.properties;
+
+        if (propertiesInArea.length === 0) return;
+
+        // Calculate area statistics
+        const prices = propertiesInArea.map((p) => p.priceValue);
+        const avgPrice = prices.reduce((a, b) => a + b, 0) / prices.length;
+        const minPrice = Math.min(...prices);
+        const maxPrice = Math.max(...prices);
+
+        // Format prices
+        const formatPrice = (price) => {
+          if (price >= 1000000000) {
+            return `₦${(price / 1000000000).toFixed(1)}B`;
+          }
+          return `₦${(price / 1000000).toFixed(0)}M`;
+        };
+
+        // Update panel content
+        document.getElementById("areaTitle").textContent = area.name;
+        document.getElementById("areaDescription").textContent =
+          area.description;
+        document.getElementById("areaPropertyCount").textContent =
+          propertiesInArea.length;
+        document.getElementById("areaAvgPrice").textContent =
+          formatPrice(avgPrice);
+        document.getElementById("areaMinPrice").textContent =
+          formatPrice(minPrice);
+        document.getElementById("areaMaxPrice").textContent =
+          formatPrice(maxPrice);
+
+        // Show panel
+        areaInfo.classList.add("show");
+      }
+
+      // Create cluster icon with gradient color
+      function createClusterIcon(cluster) {
+        const count = cluster.getChildCount();
+        const size = count > 10 ? 50 : 44;
+        return L.divIcon({
+          html: `<div class="cluster-marker" style="width: ${size}px; height: ${size}px;">${count}</div>`,
+          className: "custom-cluster",
+          iconSize: [size, size],
+        });
+      }
+
+      // Create popup content
+      function createPopupContent(property, index) {
+        // Get image URL for this property
+        const src = imageUrls[index % imageUrls.length];
+
+        return `
+          <div class="property-popup">
+            <div class="property-popup-image" style="background-image: url('${src}'); background-size: cover; background-position: center;"></div>
+            <div class="property-popup-content">
+              <h3>${escapeHtml(property.title)}</h3>
+              <div class="price">
+                ${property.price}
+                <span class="price-badge">${property.type}</span>
+              </div>
+              <span class="area-badge">${ABUJA_AREAS[property.area].name}</span>
+              <div class="details">
+                <div class="detail-item">
+                  <div class="detail-value">${property.bedrooms}</div>
+                  <div class="detail-label">Beds</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-value">${property.bathrooms}</div>
+                  <div class="detail-label">Baths</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-value">${property.sqft}</div>
+                  <div class="detail-label">SQFT</div>
+                </div>
+              </div>
+              <div class="property-popup-actions">
+                <a href="${property.url}" target="_blank" rel="noopener noreferrer">View Details</a>
+                <a href="#" class="secondary" onclick="event.preventDefault(); alert('Contact agent for: ${escapeHtml(property.title)}')">Contact Agent</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Set active marker
+      function setActiveMarker(marker, propertyId) {
+        if (activeMarker) {
+          const prevElement = activeMarker.getElement();
+          if (prevElement) {
+            prevElement.classList.remove("active");
+          }
+        }
+
+        activeMarker = marker;
+        const markerElement = marker.getElement();
+        if (markerElement) {
+          markerElement.classList.add("active");
+        }
+      }
+
+      // Setup event listeners for buttons
+      function setupEventListeners() {
+        // Locate button
+        document
+          .getElementById("locateBtn")
+          .addEventListener("click", function () {
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                function (position) {
+                  const userLatLng = [
+                    position.coords.latitude,
+                    position.coords.longitude,
+                  ];
+                  map.setView(userLatLng, 15);
+
+                  // Add a marker for user location
+                  L.circleMarker(userLatLng, {
+                    color: "#667eea",
+                    fillColor: "#764ba2",
+                    fillOpacity: 0.7,
+                    radius: 10,
+                  })
+                    .addTo(map)
+                    .bindPopup("Your location")
+                    .openPopup();
+                },
+                function (error) {
+                  alert(
+                    "Unable to retrieve your location. Please check location permissions.",
+                  );
+                },
+              );
+            } else {
+              alert("Geolocation is not supported by your browser.");
+            }
+          });
+
+        // Reset view button
+        document
+          .getElementById("resetViewBtn")
+          .addEventListener("click", function () {
+            const bounds = L.latLngBounds(
+              properties.map((p) => [p.lat, p.lng]),
+            );
+            map.fitBounds(bounds, { padding: [80, 80] });
+            unhighlightArea();
+            document.querySelector('.location-button[data-area="all"]').click();
+          });
+
+        // Zoom buttons
+        document
+          .getElementById("zoomInBtn")
+          .addEventListener("click", () => map.zoomIn());
+        document
+          .getElementById("zoomOutBtn")
+          .addEventListener("click", () => map.zoomOut());
+
+        // Keyboard navigation
+        document.addEventListener("keydown", function (e) {
+          switch (e.key) {
+            case "Escape":
+              map.closePopup();
+              unhighlightArea();
+              document.getElementById("searchResults").classList.remove("show");
+              break;
+            case "+":
+            case "=":
+              if (e.ctrlKey) map.zoomIn();
+              break;
+            case "-":
+              if (e.ctrlKey) map.zoomOut();
+              break;
+            case "/":
+              if (!e.target.matches("input, textarea")) {
+                e.preventDefault();
+                document.getElementById("propertySearch").focus();
+              }
+              break;
+          }
+        });
+      }
+
+      // Show error state
+      function showError() {
+        document.getElementById("mapLoading").style.display = "none";
+        document.getElementById("mapError").style.display = "flex";
+      }
+
+      // Utility functions
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      function renderFeaturedProperties() {
+        const grid = document.getElementById("featuredGrid");
+        if (!grid) return;
+
+        grid.innerHTML = properties
+          .map(
+            (property) => `
+      <article class="property-card" data-id="${property.id}" role="article">
+        <div class="property-media">
+          <img
+            class="property-img"
+            src="${property.image || "/Assets/fallback.png"}"
+            alt="${escapeHtml(property.title)}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='/Assets/fallback.png';"
+          />
+        </div>
+
+        <div class="property-body">
+          <h3 class="property-title">${escapeHtml(property.title)}</h3>
+          <p class="property-price">${escapeHtml(property.price)}</p>
+          <p class="property-meta">
+            ${property.bedrooms} bd • ${property.bathrooms} ba • ${property.sqft} sqft
+          </p>
+        </div>
+      </article>
+    `,
+          )
+          .join("");
+
+        // Click handlers (unchanged)
+        grid.querySelectorAll(".property-card").forEach((card) => {
+          card.addEventListener("click", function () {
+            const id = this.dataset.id;
+            const prop = properties.find((p) => p.id === id);
+            if (!prop) return;
+
+            map.setView([prop.lat, prop.lng], 15);
+            const marker = allMarkers.find((m) => m.propertyData.id === id);
+            if (marker) marker.openPopup();
+          });
+        });
+      }
+
+      // Sidebar functionality
+      function setupSidebar() {
+        const sidebar = document.getElementById("appSidebar");
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+        const body = document.body;
+
+        // Toggle sidebar
+        function toggleSidebar() {
+          sidebar.classList.toggle("collapsed");
+          body.classList.toggle("sidebar-collapsed");
+
+          // Update toggle button icon
+          if (sidebar.classList.contains("collapsed")) {
+            sidebarToggle.innerHTML = "→";
+          } else {
+            sidebarToggle.innerHTML = "←";
+          }
+        }
+
+        // Desktop toggle
+        sidebarToggle.addEventListener("click", toggleSidebar);
+
+        // Mobile menu toggle
+        if (mobileMenuToggle) {
+          mobileMenuToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("expanded");
+            this.classList.toggle("active");
+          });
+        }
+
+        // Handle sidebar item clicks
+        const sidebarItems = document.querySelectorAll(".sidebar-item");
+        sidebarItems.forEach((item) => {
+          item.addEventListener("click", function () {
+            // Remove active class from all items
+            sidebarItems.forEach((i) => i.classList.remove("active"));
+            // Add active class to clicked item
+            this.classList.add("active");
+
+            // Get the section to show
+            const section = this.dataset.section;
+            console.log(`Navigating to ${section} section`);
+
+            // In a real app, you would load content for this section
+            // For now, just show an alert
+            const sectionNames = {
+              "aria-ai": "Aria AI",
+              "markets-insights": "Markets & Insights",
+              "listings-services": "Listings & Services",
+              "company-brand": "Company & Brand",
+              analytics: "Analytics Dashboard",
+              portfolio: "Portfolio Management",
+              investment: "Investment Tools",
+            };
+
+            // Update page title to show selected section
+            document.title = `Abuja Elite Properties - ${sectionNames[section] || section}`;
+
+            // On mobile, close sidebar after clicking
+            if (window.innerWidth <= 1024) {
+              sidebar.classList.remove("expanded");
+              if (mobileMenuToggle) {
+                mobileMenuToggle.classList.remove("active");
+              }
+            }
+          });
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener("click", function (event) {
+          if (window.innerWidth <= 1024) {
+            const isClickInsideSidebar = sidebar.contains(event.target);
+            const isClickOnMobileToggle =
+              mobileMenuToggle && mobileMenuToggle.contains(event.target);
+
+            if (
+              !isClickInsideSidebar &&
+              !isClickOnMobileToggle &&
+              sidebar.classList.contains("expanded")
+            ) {
+              sidebar.classList.remove("expanded");
+              if (mobileMenuToggle) {
+                mobileMenuToggle.classList.remove("active");
+              }
+            }
+          }
+        });
+
+        // Handle window resize
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 1024) {
+            // On desktop, ensure sidebar is visible
+            sidebar.classList.remove("expanded");
+            if (mobileMenuToggle) {
+              mobileMenuToggle.classList.remove("active");
+            }
+          }
+        });
+      }
+
+      // Clean up
+      window.addEventListener("beforeunload", function () {
+        if (map) {
+          map.eachLayer((layer) => {
+            if (
+              layer instanceof L.Marker ||
+              layer instanceof L.MarkerClusterGroup
+            ) {
+              layer.off();
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

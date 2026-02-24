@@ -1,0 +1,3260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RealEstatePro | Investment Tools</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      /* ----- GRID LAYOUT FOR DESKTOP ----- */
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #0a0c19 0%, #15182e 100%);
+        color: #e9eefc;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 320px 1fr; /* Sidebar | Main Content */
+        grid-template-rows: auto 1fr auto; /* Auto for header, 1fr for content, auto for footer */
+        transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-x: hidden;
+      }
+
+      /* When sidebar is collapsed */
+      body.sidebar-collapsed {
+        grid-template-columns: 80px 1fr;
+      }
+
+      /* Galaxy Background - Adjusted for grid */
+      .galaxy {
+        height: 800px;
+        width: 800px;
+        background-image:
+          radial-gradient(#ffffff 1px, transparent 1px),
+          radial-gradient(#ffffff 1px, transparent 1px);
+        background-size: 50px 50px;
+        background-position:
+          0 0,
+          25px 25px;
+        position: fixed;
+        z-index: 0;
+        animation: twinkle 5s infinite;
+        top: 50%;
+        left: calc(50% + 160px); /* Account for sidebar width */
+        transform: translate(-50%, -50%);
+        opacity: 0.3;
+        transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      body.sidebar-collapsed .galaxy {
+        left: calc(50% + 40px); /* Account for collapsed sidebar */
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* ----- SIDEBAR (Grid Item) ----- */
+      .app-sidebar {
+        grid-column: 1;
+        grid-row: 1 / span 3; /* Span all rows */
+        background: linear-gradient(
+          180deg,
+          rgba(5, 7, 27, 0.98) 0%,
+          rgba(10, 12, 27, 0.95) 100%
+        );
+        backdrop-filter: blur(10px);
+        border-right: 1px solid rgba(102, 126, 234, 0.15);
+        z-index: 1000;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow:
+          0 0 60px rgba(102, 126, 234, 0.15),
+          inset 1px 0 0 rgba(255, 255, 255, 0.05);
+        min-width: 320px;
+      }
+
+      .app-sidebar.collapsed {
+        min-width: 80px;
+        box-shadow:
+          0 0 40px rgba(102, 126, 234, 0.1),
+          inset 1px 0 0 rgba(255, 255, 255, 0.03);
+      }
+
+      .sidebar-header {
+        padding: 30px 25px 20px;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+        position: relative;
+      }
+
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+      }
+
+      .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .logo-text h1 {
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #a9c7ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        line-height: 1;
+      }
+
+      .logo-text p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+
+      .app-sidebar.collapsed .logo-text {
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+      }
+
+      .sidebar-toggle {
+        position: absolute;
+        right: 20px;
+        top: 40px;
+        width: 36px;
+        height: 36px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        color: #a9c7ff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-toggle:hover {
+        background: rgba(102, 126, 234, 0.2);
+        transform: rotate(180deg);
+        color: #ffffff;
+      }
+
+      .app-sidebar.collapsed .sidebar-toggle {
+        right: 22px;
+        transform: rotate(180deg);
+      }
+
+      .app-sidebar.collapsed .sidebar-toggle:hover {
+        transform: rotate(0deg);
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 25px 20px;
+        overflow-y: auto;
+      }
+
+      .sidebar-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        padding: 16px 20px;
+        background: transparent;
+        border: none;
+        border-radius: 12px;
+        color: #cfe3ff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+      }
+
+      .sidebar-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(180deg, #667eea, #764ba2);
+        border-radius: 0 4px 4px 0;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(5px);
+        color: #ffffff;
+      }
+
+      .sidebar-item.active {
+        background: rgba(102, 126, 234, 0.15);
+        color: #ffffff;
+      }
+
+      .sidebar-item.active::before {
+        transform: translateX(0);
+      }
+
+      .sidebar-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.15);
+        border-radius: 10px;
+        font-size: 18px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar-item:hover .sidebar-icon {
+        background: rgba(102, 126, 234, 0.3);
+        transform: scale(1.1);
+      }
+
+      .sidebar-label {
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+      }
+
+      .app-sidebar.collapsed .sidebar-label {
+        opacity: 0;
+        transform: translateX(-20px);
+        pointer-events: none;
+      }
+
+      .sidebar-footer {
+        padding: 20px;
+        border-top: 1px solid rgba(102, 126, 234, 0.1);
+        text-align: center;
+      }
+
+      .app-sidebar.collapsed .sidebar-footer {
+        display: none;
+      }
+
+      .sidebar-footer p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+      }
+
+      /* Tooltip for collapsed sidebar */
+      .sidebar-tooltip {
+        position: absolute;
+        left: 85px;
+        background: rgba(5, 7, 27, 0.95);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        padding: 8px 16px;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1001;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .app-sidebar.collapsed .sidebar-item:hover .sidebar-tooltip {
+        opacity: 1;
+      }
+
+      /* ----- MAIN CONTENT AREA (Grid Item) ----- */
+      .main-content {
+        grid-column: 2;
+        grid-row: 2;
+        overflow-y: auto;
+        min-width: 0; /* Important: Prevents grid overflow */
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      }
+
+      /* Mobile Menu Toggle */
+      .mobile-menu-toggle {
+        display: none;
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1001;
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      /* ----- CONTENT STYLES ----- */
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* Page Header */
+      .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0 40px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .page-header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+        animation: gridMove 20s linear infinite;
+      }
+
+      @keyframes gridMove {
+        0% {
+          transform: translate(0, 0);
+        }
+        100% {
+          transform: translate(100px, 100px);
+        }
+      }
+
+      .page-title {
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        position: relative;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .page-subtitle {
+        font-size: 18px;
+        opacity: 0.95;
+        max-width: 700px;
+        position: relative;
+      }
+
+      /* Tools Grid */
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+      }
+
+      .tool-card {
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .tool-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(102, 126, 234, 0.5);
+        box-shadow: 0 16px 48px rgba(102, 126, 234, 0.3);
+      }
+
+      .tool-card.active {
+        border-color: #667eea;
+        box-shadow: 0 8px 32px rgba(102, 126, 234, 0.5);
+      }
+
+      .tool-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.2) 0%,
+          rgba(118, 75, 162, 0.2) 100%
+        );
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        font-size: 28px;
+        color: #667eea;
+      }
+
+      .tool-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: #f8fafc;
+      }
+
+      .tool-description {
+        color: #94a3b8;
+        margin-bottom: 20px;
+        line-height: 1.6;
+      }
+
+      .tool-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #667eea;
+        margin-right: 8px;
+        margin-bottom: 8px;
+      }
+
+      /* Tool Container */
+      .tool-container {
+        background: rgba(30, 41, 59, 0.4);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        display: none;
+      }
+
+      .tool-container.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .tool-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .tool-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* Calculator Layout */
+      .calculator-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+      }
+
+      @media (max-width: 1024px) {
+        .calculator-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .calculator-inputs {
+        padding-right: 20px;
+        border-right: 1px solid rgba(102, 126, 234, 0.2);
+      }
+
+      @media (max-width: 1024px) {
+        .calculator-inputs {
+          padding-right: 0;
+          border-right: none;
+          border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+          padding-bottom: 30px;
+          margin-bottom: 30px;
+        }
+      }
+
+      .calculator-results {
+        padding-left: 20px;
+      }
+
+      @media (max-width: 1024px) {
+        .calculator-results {
+          padding-left: 0;
+        }
+      }
+
+      /* Form Elements */
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #cbd5e1;
+        font-size: 14px;
+      }
+
+      .input-with-icon {
+        position: relative;
+      }
+
+      .input-with-icon i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667eea;
+      }
+
+      .input-with-icon input,
+      .input-with-icon select {
+        padding-left: 45px;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        font-size: 16px;
+        background: rgba(15, 23, 42, 0.5);
+        color: #f8fafc;
+        transition: all 0.3s;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .range-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        height: 6px;
+        background: rgba(102, 126, 234, 0.2);
+        border-radius: 3px;
+        outline: none;
+        -webkit-appearance: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        background: #667eea;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid #f8fafc;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      }
+
+      .range-value {
+        min-width: 60px;
+        text-align: center;
+        padding: 8px 12px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 8px;
+        color: #f8fafc;
+        font-weight: 600;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      /* Results Styling */
+      .results-card {
+        background: rgba(15, 23, 42, 0.7);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        margin-bottom: 30px;
+      }
+
+      .result-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+      }
+
+      .result-item:last-child {
+        border-bottom: none;
+      }
+
+      .result-label {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+
+      .result-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .result-value.highlight {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 32px;
+      }
+
+      .result-subtext {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 4px;
+      }
+
+      .positive {
+        color: #10b981;
+      }
+
+      .negative {
+        color: #ef4444;
+      }
+
+      /* Chart Container */
+      .chart-container {
+        height: 250px;
+        margin-top: 30px;
+      }
+
+      /* Buttons */
+      .btn {
+        padding: 14px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        font-size: 16px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(102, 126, 234, 0.5);
+        color: #667eea;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: #667eea;
+      }
+
+      .btn-close-tool {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #ef4444;
+      }
+
+      .btn-close-tool:hover {
+        background: rgba(239, 68, 68, 0.2);
+      }
+
+      /* Toggle Switch */
+      .toggle-switch {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(102, 126, 234, 0.2);
+        transition: 0.4s;
+        border-radius: 34px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(30px);
+      }
+
+      /* Comparison Table */
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      .comparison-table th {
+        text-align: left;
+        padding: 15px;
+        background: rgba(15, 23, 42, 0.7);
+        color: #f8fafc;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+      }
+
+      .comparison-table td {
+        padding: 15px;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+      }
+
+      .comparison-table tr:hover {
+        background: rgba(102, 126, 234, 0.05);
+      }
+
+      /* ----- FOOTER (Grid Item) ----- */
+      .site-footer {
+        grid-column: 2;
+        grid-row: 3;
+        background: linear-gradient(180deg, #05071b 0%, #0a0c19 100%);
+        border-top: 1px solid rgba(102, 126, 234, 0.15);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .site-footer::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(102, 126, 234, 0.5),
+          transparent
+        );
+      }
+
+      .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 60px 20px 20px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .footer-content {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 40px;
+        margin-bottom: 60px;
+      }
+
+      @media (max-width: 1024px) {
+        .footer-content {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 40px 30px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .footer-content {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+      }
+
+      .footer-section h4 {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        position: relative;
+        padding-bottom: 12px;
+      }
+
+      .footer-section h4::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 40px;
+        height: 2px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+      }
+
+      .footer-logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .footer-logo .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        flex-shrink: 0;
+      }
+
+      .footer-logo .logo-text h3 {
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #a9c7ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 5px 0;
+        line-height: 1;
+      }
+
+      .footer-logo .logo-text p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+
+      .footer-description {
+        color: #a9c7ff;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      .social-links {
+        display: flex;
+        gap: 15px;
+      }
+
+      .social-link {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+        color: #a9c7ff;
+        text-decoration: none;
+        transition: all 0.3s ease;
+      }
+
+      .social-link:hover {
+        background: rgba(102, 126, 234, 0.2);
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .footer-links li {
+        margin-bottom: 12px;
+      }
+
+      .footer-links a {
+        color: #a9c7ff;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .footer-links a::before {
+        content: "→";
+        margin-right: 8px;
+        opacity: 0;
+        transform: translateX(-5px);
+        transition: all 0.3s ease;
+        color: #667eea;
+      }
+
+      .footer-links a:hover {
+        color: #ffffff;
+        transform: translateX(5px);
+      }
+
+      .footer-links a:hover::before {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .contact-info {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .contact-info li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+        color: #a9c7ff;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .contact-info svg {
+        color: #667eea;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .footer-bottom {
+        border-top: 1px solid rgba(102, 126, 234, 0.1);
+        padding-top: 25px;
+      }
+
+      .footer-bottom-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .footer-bottom p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 0;
+      }
+
+      .footer-legal {
+        display: flex;
+        gap: 25px;
+        flex-wrap: wrap;
+      }
+
+      .footer-legal a {
+        color: #a9c7ff;
+        text-decoration: none;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .footer-legal a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        width: 0;
+        height: 1px;
+        background: #667eea;
+        transition: width 0.3s ease;
+      }
+
+      .footer-legal a:hover {
+        color: #ffffff;
+      }
+
+      .footer-legal a:hover::after {
+        width: 100%;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        /* Switch to single column layout on mobile/tablet */
+        body {
+          grid-template-columns: 1fr !important;
+          grid-template-rows: auto 1fr auto;
+        }
+
+        /* Sidebar becomes overlay */
+        .app-sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          transform: translateX(-100%);
+          min-width: 320px;
+          z-index: 1001;
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-sidebar.expanded {
+          transform: translateX(0);
+        }
+
+        /* Main content takes full width */
+        .main-content {
+          grid-column: 1;
+          grid-row: 2;
+        }
+
+        /* Footer in grid */
+        .site-footer {
+          grid-column: 1;
+          grid-row: 3;
+        }
+
+        /* Center galaxy on mobile */
+        .galaxy {
+          left: 50% !important;
+        }
+
+        /* Show mobile menu toggle */
+        .mobile-menu-toggle {
+          display: block;
+        }
+
+        /* Hide desktop toggle on mobile */
+        .sidebar-toggle {
+          display: none;
+        }
+
+        .page-title {
+          font-size: 32px;
+        }
+
+        .tools-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .tool-container {
+          padding: 20px;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .calculator-inputs,
+        .calculator-results {
+          padding: 0;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        .page-title {
+          font-size: 28px;
+        }
+
+        .footer-container {
+          padding: 40px 20px 20px;
+        }
+
+        .footer-content {
+          margin-bottom: 40px;
+        }
+
+        .footer-bottom-content {
+          flex-direction: column;
+          text-align: center;
+          gap: 15px;
+        }
+
+        .footer-legal {
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .galaxy {
+          display: none;
+        }
+
+        .footer-content {
+          gap: 30px;
+        }
+
+        .footer-legal {
+          gap: 15px;
+        }
+
+        .footer-legal a {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="galaxy"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <button
+      class="mobile-menu-toggle"
+      id="mobileMenuToggle"
+      aria-label="Open menu"
+    >
+      ☰
+    </button>
+
+    <!-- Beautiful Collapsible Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon">R</div>
+          <div class="logo-text">
+            <h1>Aria RealEstate</h1>
+            <p>Abuja Elite Properties</p>
+          </div>
+        </div>
+        <button
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          aria-label="Toggle sidebar"
+        >
+          ←
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+        <!-- Home/Dashboard (Index Page) -->
+        <a href="index.html" class="sidebar-item" data-section="dashboard">
+          <div class="sidebar-icon">🏠</div>
+          <span class="sidebar-label">Home</span>
+          <div class="sidebar-tooltip">Home/Dashboard</div>
+        </a>
+
+        <!-- Aria AI -->
+        <a href="aria_ai.html" class="sidebar-item" data-section="aria-ai">
+          <div class="sidebar-icon">🤖</div>
+          <span class="sidebar-label">Aria AI</span>
+          <div class="sidebar-tooltip">Aria AI</div>
+        </a>
+
+        <!-- Markets & Insights -->
+        <a
+          href="markets_insights.html"
+          class="sidebar-item"
+          data-section="markets-insights"
+        >
+          <div class="sidebar-icon">📈</div>
+          <span class="sidebar-label">Markets & Insights</span>
+          <div class="sidebar-tooltip">Markets & Insights</div>
+        </a>
+
+        <!-- Listings & Services -->
+        <a
+          href="listings_services.html"
+          class="sidebar-item"
+          data-section="listings-services"
+        >
+          <div class="sidebar-icon">🏠</div>
+          <span class="sidebar-label">Listings & Services</span>
+          <div class="sidebar-tooltip">Listings & Services</div>
+        </a>
+
+        <!-- Company & Brand -->
+        <a
+          href="company_brand.html"
+          class="sidebar-item"
+          data-section="company-brand"
+        >
+          <div class="sidebar-icon">🏢</div>
+          <span class="sidebar-label">Company & Brand</span>
+          <div class="sidebar-tooltip">Company & Brand</div>
+        </a>
+
+        <!-- Portfolio Management -->
+        <a
+          href="portfolio_management.html"
+          class="sidebar-item"
+          data-section="portfolio"
+        >
+          <div class="sidebar-icon">💼</div>
+          <span class="sidebar-label">Portfolio Management</span>
+          <div class="sidebar-tooltip">Portfolio Management</div>
+        </a>
+
+        <!-- Investment Tools (Active) -->
+        <a
+          href="investment_tools.html"
+          class="sidebar-item active"
+          data-section="investment"
+        >
+          <div class="sidebar-icon">💰</div>
+          <span class="sidebar-label">Investment Tools</span>
+          <div class="sidebar-tooltip">Investment Tools</div>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>v2.0 • Premium Edition</p>
+        <p style="margin-top: 5px; font-size: 11px; color: #667eea">
+          Professional Investment Tools
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Container for main content -->
+      <div class="container" id="mainContainer">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="container">
+            <h1 class="page-title">Investment Tools</h1>
+            <p class="page-subtitle">
+              Professional-grade real estate investment calculators and analysis
+              tools. Make informed decisions with comprehensive financial
+              modeling for the Nigerian market.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tools Grid -->
+        <section class="tools-grid" id="toolsGrid">
+          <!-- Mortgage Calculator -->
+          <div class="tool-card active" data-tool="mortgage">
+            <div class="tool-icon">
+              <i class="fas fa-calculator"></i>
+            </div>
+            <h3 class="tool-title">Mortgage Calculator</h3>
+            <p class="tool-description">
+              Calculate monthly payments, total interest, and amortization
+              schedule. Compare different loan scenarios and terms for Nigerian properties.
+            </p>
+            <div>
+              <span class="tool-tag">Loan Analysis</span>
+              <span class="tool-tag">Amortization</span>
+              <span class="tool-tag">Payment Planning</span>
+            </div>
+          </div>
+
+          <!-- ROI Calculator -->
+          <div class="tool-card" data-tool="roi">
+            <div class="tool-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3 class="tool-title">ROI Calculator</h3>
+            <p class="tool-description">
+              Calculate return on investment, cash-on-cash return, and
+              capitalization rate. Analyze property profitability in Naira.
+            </p>
+            <div>
+              <span class="tool-tag">Profitability</span>
+              <span class="tool-tag">Cash Flow</span>
+              <span class="tool-tag">Investment Analysis</span>
+            </div>
+          </div>
+
+          <!-- Rent vs Buy Calculator -->
+          <div class="tool-card" data-tool="rentvsbuy">
+            <div class="tool-icon">
+              <i class="fas fa-balance-scale"></i>
+            </div>
+            <h3 class="tool-title">Rent vs Buy Calculator</h3>
+            <p class="tool-description">
+              Compare the financial implications of renting versus buying in Nigeria.
+              Includes tax benefits and equity buildup.
+            </p>
+            <div>
+              <span class="tool-tag">Comparison</span>
+              <span class="tool-tag">Decision Making</span>
+              <span class="tool-tag">Financial Planning</span>
+            </div>
+          </div>
+
+          <!-- Affordability Calculator -->
+          <div class="tool-card" data-tool="affordability">
+            <div class="tool-icon">
+              <i class="fas fa-home"></i>
+            </div>
+            <h3 class="tool-title">Affordability Calculator</h3>
+            <p class="tool-description">
+              Determine how much house you can afford based on income, expenses,
+              and debt-to-income ratio for Nigerian properties.
+            </p>
+            <div>
+              <span class="tool-tag">Budgeting</span>
+              <span class="tool-tag">Loan Qualification</span>
+              <span class="tool-tag">Financial Planning</span>
+            </div>
+          </div>
+
+          <!-- Refinance Calculator -->
+          <div class="tool-card" data-tool="refinance">
+            <div class="tool-icon">
+              <i class="fas fa-exchange-alt"></i>
+            </div>
+            <h3 class="tool-title">Refinance Calculator</h3>
+            <p class="tool-description">
+              Analyze refinancing options, breakeven point, and potential
+              savings. Compare current vs new loan terms in Nigeria.
+            </p>
+            <div>
+              <span class="tool-tag">Loan Optimization</span>
+              <span class="tool-tag">Savings Analysis</span>
+              <span class="tool-tag">Breakeven Point</span>
+            </div>
+          </div>
+
+          <!-- 1031 Exchange Calculator -->
+          <div class="tool-card" data-tool="exchange1031">
+            <div class="tool-icon">
+              <i class="fas fa-retweet"></i>
+            </div>
+            <h3 class="tool-title">1031 Exchange Calculator</h3>
+            <p class="tool-description">
+              Calculate tax deferral benefits and investment requirements for
+              1031 like-kind exchanges.
+            </p>
+            <div>
+              <span class="tool-tag">Tax Strategy</span>
+              <span class="tool-tag">Exchange Analysis</span>
+              <span class="tool-tag">Tax Deferral</span>
+            </div>
+          </div>
+
+          <!-- BRRRR Calculator -->
+          <div class="tool-card" data-tool="brrrr">
+            <div class="tool-icon">
+              <i class="fas fa-recycle"></i>
+            </div>
+            <h3 class="tool-title">BRRRR Calculator</h3>
+            <p class="tool-description">
+              Analyze Buy, Rehab, Rent, Refinance, Repeat strategy. Calculate
+              maximum purchase price and refinance potential.
+            </p>
+            <div>
+              <span class="tool-tag">Flipping</span>
+              <span class="tool-tag">Rehab Analysis</span>
+              <span class="tool-tag">Investment Strategy</span>
+            </div>
+          </div>
+
+          <!-- Cap Rate Calculator -->
+          <div class="tool-card" data-tool="caprate">
+            <div class="tool-icon">
+              <i class="fas fa-percentage"></i>
+            </div>
+            <h3 class="tool-title">Cap Rate Calculator</h3>
+            <p class="tool-description">
+              Calculate capitalization rate, net operating income, and property
+              value based on income approach in Naira.
+            </p>
+            <div>
+              <span class="tool-tag">Valuation</span>
+              <span class="tool-tag">Income Analysis</span>
+              <span class="tool-tag">Investment Comparison</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tool Containers -->
+
+        <!-- Mortgage Calculator -->
+        <div class="tool-container active" id="mortgageTool">
+          <div class="tool-header">
+            <h2><i class="fas fa-calculator"></i> Mortgage Calculator</h2>
+            <button class="btn btn-close-tool" onclick="hideTool('mortgage')">
+              <i class="fas fa-times"></i> Close Tool
+            </button>
+          </div>
+
+          <div class="calculator-layout">
+            <div class="calculator-inputs">
+              <div class="form-group">
+                <label for="homePrice">Home Price (₦)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-home"></i>
+                  <input
+                    type="number"
+                    id="homePrice"
+                    class="form-control"
+                    value="3000000000"
+                    min="30000000"
+                    step="10000000"
+                  />
+                </div>
+                <div class="range-container">
+                  <input
+                    type="range"
+                    id="homePriceRange"
+                    min="30000000"
+                    max="10000000000"
+                    value="3000000000"
+                    step="10000000"
+                  />
+                  <span class="range-value" id="homePriceValue">₦3.00B</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="downPayment">Down Payment (₦)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-money-bill-wave"></i>
+                  <input
+                    type="number"
+                    id="downPayment"
+                    class="form-control"
+                    value="600000000"
+                    min="0"
+                    step="10000000"
+                  />
+                </div>
+                <div class="range-container">
+                  <input
+                    type="range"
+                    id="downPaymentRange"
+                    min="0"
+                    max="3000000000"
+                    value="600000000"
+                    step="10000000"
+                  />
+                  <span class="range-value" id="downPaymentValue"
+                    >₦600.00M</span
+                  >
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label for="downPaymentPercent">Down Payment (%)</label>
+                    <input
+                      type="number"
+                      id="downPaymentPercent"
+                      class="form-control"
+                      value="20"
+                      min="0"
+                      max="100"
+                      step="1"
+                    />
+                  </div>
+                  <div>
+                    <label for="loanAmount">Loan Amount (₦)</label>
+                    <input
+                      type="text"
+                      id="loanAmount"
+                      class="form-control"
+                      value="₦2,400,000,000"
+                      readonly
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="interestRate">Interest Rate (%)</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-percent"></i>
+                    <input
+                      type="number"
+                      id="interestRate"
+                      class="form-control"
+                      value="18.5"
+                      min="1"
+                      max="30"
+                      step="0.5"
+                    />
+                  </div>
+                  <div class="range-container">
+                    <input
+                      type="range"
+                      id="interestRateRange"
+                      min="1"
+                      max="30"
+                      value="18.5"
+                      step="0.5"
+                    />
+                    <span class="range-value" id="interestRateValue">18.5%</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="loanTerm">Loan Term (Years)</label>
+                  <select id="loanTerm" class="form-control">
+                    <option value="5">5 Years</option>
+                    <option value="10">10 Years</option>
+                    <option value="15">15 Years</option>
+                    <option value="20" selected>20 Years</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="propertyTax">Property Tax (₦/year)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-landmark"></i>
+                  <input
+                    type="number"
+                    id="propertyTax"
+                    class="form-control"
+                    value="3000000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="homeInsurance">Home Insurance (₦/year)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-shield-alt"></i>
+                  <input
+                    type="number"
+                    id="homeInsurance"
+                    class="form-control"
+                    value="500000"
+                    min="0"
+                    step="50000"
+                  />
+                </div>
+              </div>
+
+              <div class="toggle-switch">
+                <span>Private Mortgage Insurance (PMI)</span>
+                <label class="switch">
+                  <input type="checkbox" id="pmiToggle" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="form-group" id="pmiContainer" style="display: none">
+                <label for="pmiRate">PMI Rate (%)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-user-shield"></i>
+                  <input
+                    type="number"
+                    id="pmiRate"
+                    class="form-control"
+                    value="1.5"
+                    min="0.1"
+                    max="5"
+                    step="0.1"
+                  />
+                </div>
+              </div>
+
+              <button
+                class="btn btn-primary"
+                onclick="calculateMortgage()"
+                style="width: 100%; margin-top: 20px"
+              >
+                <i class="fas fa-calculator"></i> Calculate Mortgage
+              </button>
+            </div>
+
+            <div class="calculator-results">
+              <div class="results-card">
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Monthly Payment</div>
+                    <div class="result-subtext">Principal & Interest</div>
+                  </div>
+                  <div class="result-value highlight" id="monthlyPayment">
+                    ₦37.58M
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div class="result-label">Total Monthly Payment</div>
+                  <div class="result-value" id="totalMonthlyPayment">
+                    ₦38.33M
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Total Interest Paid</div>
+                    <div class="result-subtext">Over loan term</div>
+                  </div>
+                  <div class="result-value" id="totalInterest">₦6.62B</div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Total Cost of Loan</div>
+                    <div class="result-subtext">Principal + Interest</div>
+                  </div>
+                  <div class="result-value" id="totalCost">₦9.02B</div>
+                </div>
+                <div class="result-item">
+                  <div class="result-label">Pay-off Date</div>
+                  <div class="result-value" id="payoffDate">May 2044</div>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <canvas id="mortgageChart"></canvas>
+              </div>
+
+              <div style="margin-top: 30px">
+                <h3 style="margin-bottom: 15px; color: #f8fafc">
+                  Amortization Schedule
+                </h3>
+                <div style="overflow-x: auto">
+                  <table class="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Year</th>
+                        <th>Principal Paid</th>
+                        <th>Interest Paid</th>
+                        <th>Remaining Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody id="amortizationTable">
+                      <!-- Will be populated by JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROI Calculator -->
+        <div class="tool-container" id="roiTool">
+          <div class="tool-header">
+            <h2><i class="fas fa-chart-line"></i> ROI Calculator</h2>
+            <button class="btn btn-close-tool" onclick="hideTool('roi')">
+              <i class="fas fa-times"></i> Close Tool
+            </button>
+          </div>
+
+          <div class="calculator-layout">
+            <div class="calculator-inputs">
+              <div class="form-group">
+                <label for="purchasePrice">Purchase Price (₦)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-tag"></i>
+                  <input
+                    type="number"
+                    id="purchasePrice"
+                    class="form-control"
+                    value="300000000"
+                    min="50000000"
+                    step="10000000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="repairCosts">Repair Costs (₦)</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-tools"></i>
+                    <input
+                      type="number"
+                      id="repairCosts"
+                      class="form-control"
+                      value="20000000"
+                      min="0"
+                      step="1000000"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="closingCosts">Closing Costs (₦)</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-file-contract"></i>
+                    <input
+                      type="number"
+                      id="closingCosts"
+                      class="form-control"
+                      value="9000000"
+                      min="0"
+                      step="500000"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="monthlyRent">Monthly Rent (₦)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-money-bill"></i>
+                  <input
+                    type="number"
+                    id="monthlyRent"
+                    class="form-control"
+                    value="2000000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="vacancyRate">Vacancy Rate (%)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-door-closed"></i>
+                  <input
+                    type="number"
+                    id="vacancyRate"
+                    class="form-control"
+                    value="10"
+                    min="0"
+                    max="100"
+                    step="1"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="propertyTaxes">Property Taxes (₦/year)</label>
+                  <input
+                    type="number"
+                    id="propertyTaxes"
+                    class="form-control"
+                    value="1800000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="insurance">Insurance (₦/year)</label>
+                  <input
+                    type="number"
+                    id="insurance"
+                    class="form-control"
+                    value="600000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="maintenance">Maintenance (₦/year)</label>
+                  <input
+                    type="number"
+                    id="maintenance"
+                    class="form-control"
+                    value="2400000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="managementFee">Management Fee (%)</label>
+                  <input
+                    type="number"
+                    id="managementFee"
+                    class="form-control"
+                    value="10"
+                    min="0"
+                    max="20"
+                    step="1"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="appreciationRate">Annual Appreciation (%)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-chart-line"></i>
+                  <input
+                    type="number"
+                    id="appreciationRate"
+                    class="form-control"
+                    value="15"
+                    min="0"
+                    max="50"
+                    step="1"
+                  />
+                </div>
+              </div>
+
+              <button
+                class="btn btn-primary"
+                onclick="calculateROI()"
+                style="width: 100%; margin-top: 20px"
+              >
+                <i class="fas fa-chart-line"></i> Calculate ROI
+              </button>
+            </div>
+
+            <div class="calculator-results">
+              <div class="results-card">
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Total Investment</div>
+                    <div class="result-subtext">Cash required</div>
+                  </div>
+                  <div class="result-value highlight" id="totalInvestment">
+                    ₦149.00M
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Annual Cash Flow</div>
+                    <div class="result-subtext">Net operating income</div>
+                  </div>
+                  <div class="result-value" id="annualCashFlow">₦15.48M</div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Cash on Cash ROI</div>
+                    <div class="result-subtext">Annual return on cash</div>
+                  </div>
+                  <div class="result-value positive" id="cashOnCashROI">
+                    10.4%
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Cap Rate</div>
+                    <div class="result-subtext">
+                      Net operating income / Value
+                    </div>
+                  </div>
+                  <div class="result-value" id="capRate">5.2%</div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">5-Year Appreciation</div>
+                    <div class="result-subtext">Estimated value growth</div>
+                  </div>
+                  <div class="result-value positive" id="fiveYearAppreciation">
+                    ₦302.67M
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <canvas id="roiChart"></canvas>
+              </div>
+
+              <div style="margin-top: 30px">
+                <h3 style="margin-bottom: 15px; color: #f8fafc">
+                  5-Year Projection
+                </h3>
+                <div style="overflow-x: auto">
+                  <table class="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Year</th>
+                        <th>Net Cash Flow</th>
+                        <th>Property Value</th>
+                        <th>Equity Gain</th>
+                        <th>Total Return</th>
+                      </tr>
+                    </thead>
+                    <tbody id="roiProjectionTable">
+                      <!-- Will be populated by JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rent vs Buy Calculator -->
+        <div class="tool-container" id="rentvsbuyTool">
+          <div class="tool-header">
+            <h2><i class="fas fa-balance-scale"></i> Rent vs Buy Calculator</h2>
+            <button class="btn btn-close-tool" onclick="hideTool('rentvsbuy')">
+              <i class="fas fa-times"></i> Close Tool
+            </button>
+          </div>
+
+          <div class="calculator-layout">
+            <div class="calculator-inputs">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="rentAmount">Monthly Rent (₦)</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-home"></i>
+                    <input
+                      type="number"
+                      id="rentAmount"
+                      class="form-control"
+                      value="2000000"
+                      min="500000"
+                      step="100000"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="rentIncrease">Annual Rent Increase (%)</label>
+                  <div class="input-with-icon">
+                    <i class="fas fa-arrow-up"></i>
+                    <input
+                      type="number"
+                      id="rentIncrease"
+                      class="form-control"
+                      value="10"
+                      min="0"
+                      max="30"
+                      step="1"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="homePriceRent">Home Price (₦)</label>
+                <div class="input-with-icon">
+                  <i class="fas fa-tag"></i>
+                  <input
+                    type="number"
+                    id="homePriceRent"
+                    class="form-control"
+                    value="400000000"
+                    min="50000000"
+                    step="10000000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="downPaymentRent">Down Payment (%)</label>
+                  <input
+                    type="number"
+                    id="downPaymentRent"
+                    class="form-control"
+                    value="40"
+                    min="0"
+                    max="100"
+                    step="1"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="interestRateRent">Interest Rate (%)</label>
+                  <input
+                    type="number"
+                    id="interestRateRent"
+                    class="form-control"
+                    value="18.5"
+                    min="1"
+                    max="30"
+                    step="0.5"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="loanTermRent">Loan Term (Years)</label>
+                <select id="loanTermRent" class="form-control">
+                  <option value="10">10 Years</option>
+                  <option value="15">15 Years</option>
+                  <option value="20" selected>20 Years</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="propertyTaxRent">Property Tax (%)</label>
+                  <input
+                    type="number"
+                    id="propertyTaxRent"
+                    class="form-control"
+                    value="0.6"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="homeInsuranceRent">Home Insurance (₦/year)</label>
+                  <input
+                    type="number"
+                    id="homeInsuranceRent"
+                    class="form-control"
+                    value="600000"
+                    min="0"
+                    step="100000"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="maintenanceRent"
+                    >Maintenance (% of value/year)</label
+                  >
+                  <input
+                    type="number"
+                    id="maintenanceRent"
+                    class="form-control"
+                    value="1.5"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="appreciationRent">Home Appreciation (%)</label>
+                  <input
+                    type="number"
+                    id="appreciationRent"
+                    class="form-control"
+                    value="15"
+                    min="0"
+                    max="30"
+                    step="1"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="analysisPeriod">Analysis Period (Years)</label>
+                <select id="analysisPeriod" class="form-control">
+                  <option value="5">5 Years</option>
+                  <option value="10" selected>10 Years</option>
+                  <option value="15">15 Years</option>
+                  <option value="20">20 Years</option>
+                </select>
+              </div>
+
+              <div class="toggle-switch">
+                <span>Include Tax Benefits</span>
+                <label class="switch">
+                  <input type="checkbox" id="taxBenefitsToggle" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <button
+                class="btn btn-primary"
+                onclick="calculateRentVsBuy()"
+                style="width: 100%; margin-top: 20px"
+              >
+                <i class="fas fa-balance-scale"></i> Compare Options
+              </button>
+            </div>
+
+            <div class="calculator-results">
+              <div class="results-card">
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Total Cost of Renting</div>
+                    <div class="result-subtext">Over 10 years</div>
+                  </div>
+                  <div class="result-value" id="totalRentingCost">₦382.84M</div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Total Cost of Buying</div>
+                    <div class="result-subtext">Over 10 years</div>
+                  </div>
+                  <div class="result-value" id="totalBuyingCost">₦544.39M</div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Home Equity Built</div>
+                    <div class="result-subtext">
+                      Principal paid + appreciation
+                    </div>
+                  </div>
+                  <div class="result-value positive" id="homeEquity">
+                    ₦619.96M
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Net Cost of Buying</div>
+                    <div class="result-subtext">Cost minus equity</div>
+                  </div>
+                  <div class="result-value highlight" id="netBuyingCost">
+                    -₦75.57M
+                  </div>
+                </div>
+                <div class="result-item">
+                  <div>
+                    <div class="result-label">Better Financial Choice</div>
+                    <div class="result-subtext">Based on net cost</div>
+                  </div>
+                  <div class="result-value positive" id="betterChoice">
+                    BUYING
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-container">
+                <canvas id="rentVsBuyChart"></canvas>
+              </div>
+
+              <div style="margin-top: 30px">
+                <h3 style="margin-bottom: 15px; color: #f8fafc">
+                  Year-by-Year Comparison
+                </h3>
+                <div style="overflow-x: auto">
+                  <table class="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Year</th>
+                        <th>Rent Cost</th>
+                        <th>Buy Cost</th>
+                        <th>Buy Equity</th>
+                        <th>Net Buy Cost</th>
+                        <th>Difference</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rentVsBuyTable">
+                      <!-- Will be populated by JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- More tools would follow the same pattern... -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="footer-container">
+          <div class="footer-content">
+            <div class="footer-section">
+              <div class="footer-logo">
+                <div class="logo-icon">R</div>
+                <div class="logo-text">
+                  <h3>Aria RealEstate</h3>
+                  <p>Abuja Elite Properties</p>
+                </div>
+              </div>
+              <p class="footer-description">
+                Professional real estate investment analysis tools for the Nigerian market.
+                Make data-driven decisions with comprehensive calculators and financial models in Naira.
+              </p>
+              <div class="social-links">
+                <a href="#" aria-label="Twitter" class="social-link">
+                  <i class="fab fa-twitter"></i>
+                </a>
+                <a href="#" aria-label="LinkedIn" class="social-link">
+                  <i class="fab fa-linkedin"></i>
+                </a>
+                <a href="#" aria-label="Instagram" class="social-link">
+                  <i class="fab fa-instagram"></i>
+                </a>
+                <a href="#" aria-label="Facebook" class="social-link">
+                  <i class="fab fa-facebook"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="footer-section">
+              <h4>Investment Tools</h4>
+              <ul class="footer-links">
+                <li><a href="#mortgage">Mortgage Calculator</a></li>
+                <li><a href="#roi">ROI Calculator</a></li>
+                <li><a href="#rentvsbuy">Rent vs Buy</a></li>
+                <li><a href="#affordability">Affordability</a></li>
+                <li><a href="#refinance">Refinance</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-section">
+              <h4>Resources</h4>
+              <ul class="footer-links">
+                <li><a href="#">Investment Guides</a></li>
+                <li><a href="#">Market Reports</a></li>
+                <li><a href="#">Tax Strategies</a></li>
+                <li><a href="#">Financing Options</a></li>
+                <li><a href="#">Legal Resources</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-section">
+              <h4>Contact Info</h4>
+              <ul class="contact-info">
+                <li>
+                  <i class="fas fa-map-marker-alt"></i>
+                  <span
+                    >123 Investment Ave, Maitama<br />Abuja, Nigeria</span
+                  >
+                </li>
+                <li>
+                  <i class="fas fa-envelope"></i>
+                  <span>tools@ariarealestate.com</span>
+                </li>
+                <li>
+                  <i class="fas fa-phone"></i>
+                  <span>+234 (0) 123 456 7890</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <div class="footer-bottom-content">
+              <p>
+                &copy; 2024 Aria RealEstate. All rights reserved. | Professional
+                Investment Tools for Nigerian Real Estate
+              </p>
+              <div class="footer-legal">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Disclaimer</a>
+                <a href="#">Cookie Policy</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // Global variables
+      let mortgageChart = null;
+      let roiChart = null;
+      let rentVsBuyChart = null;
+
+      // Tool Navigation
+      document.querySelectorAll(".tool-card").forEach((card) => {
+        card.addEventListener("click", function () {
+          const toolId = this.dataset.tool;
+          showTool(toolId);
+        });
+      });
+
+      function showTool(toolId) {
+        // Hide all tools
+        document.querySelectorAll(".tool-container").forEach((tool) => {
+          tool.classList.remove("active");
+        });
+
+        // Remove active class from all cards
+        document.querySelectorAll(".tool-card").forEach((card) => {
+          card.classList.remove("active");
+        });
+
+        // Show selected tool
+        const toolElement = document.getElementById(`${toolId}Tool`);
+        if (toolElement) {
+          toolElement.classList.add("active");
+
+          // Add active class to selected card
+          document
+            .querySelector(`.tool-card[data-tool="${toolId}"]`)
+            .classList.add("active");
+
+          // Scroll to tool
+          toolElement.scrollIntoView({ behavior: "smooth", block: "start" });
+
+          // Initialize tool if needed
+          if (toolId === "mortgage") {
+            calculateMortgage();
+          } else if (toolId === "roi") {
+            calculateROI();
+          } else if (toolId === "rentvsbuy") {
+            calculateRentVsBuy();
+          }
+        }
+      }
+
+      function hideTool(toolId) {
+        const toolElement = document.getElementById(`${toolId}Tool`);
+        if (toolElement) {
+          toolElement.classList.remove("active");
+          document
+            .querySelector(`.tool-card[data-tool="${toolId}"]`)
+            .classList.remove("active");
+        }
+      }
+
+      // Format currency in Naira
+      function formatCurrency(amount) {
+        if (amount >= 1000000000) {
+          return `₦${(amount / 1000000000).toFixed(2)}B`;
+        } else if (amount >= 1000000) {
+          return `₦${(amount / 1000000).toFixed(2)}M`;
+        } else if (amount >= 1000) {
+          return `₦${(amount / 1000).toFixed(1)}K`;
+        }
+        return `₦${amount.toLocaleString()}`;
+      }
+
+      // Format number with commas (for display)
+      function formatNumberWithCommas(amount) {
+        return `₦${amount.toLocaleString()}`;
+      }
+
+      // Format percentage
+      function formatPercentage(value) {
+        return value.toFixed(2) + "%";
+      }
+
+      // Mortgage Calculator Functions
+      function calculateMortgage() {
+        // Get input values
+        const homePrice =
+          parseFloat(document.getElementById("homePrice").value) || 3000000000;
+        const downPayment =
+          parseFloat(document.getElementById("downPayment").value) || 600000000;
+        const interestRate =
+          parseFloat(document.getElementById("interestRate").value) || 18.5;
+        const loanTerm =
+          parseInt(document.getElementById("loanTerm").value) || 20;
+        const propertyTax =
+          parseFloat(document.getElementById("propertyTax").value) || 3000000;
+        const homeInsurance =
+          parseFloat(document.getElementById("homeInsurance").value) || 500000;
+        const hasPMI = document.getElementById("pmiToggle").checked;
+        const pmiRate =
+          parseFloat(document.getElementById("pmiRate").value) || 1.5;
+
+        // Calculate loan amount
+        const loanAmount = homePrice - downPayment;
+        const downPaymentPercent = (downPayment / homePrice) * 100;
+
+        // Update UI
+        document.getElementById("loanAmount").value =
+          formatNumberWithCommas(loanAmount);
+        document.getElementById("downPaymentPercent").value =
+          downPaymentPercent.toFixed(1);
+
+        // Calculate monthly mortgage payment
+        const monthlyInterestRate = interestRate / 100 / 12;
+        const numberOfPayments = loanTerm * 12;
+
+        // Monthly principal & interest
+        const monthlyPrincipalInterest =
+          (loanAmount *
+            (monthlyInterestRate *
+              Math.pow(1 + monthlyInterestRate, numberOfPayments))) /
+          (Math.pow(1 + monthlyInterestRate, numberOfPayments) - 1);
+
+        // Calculate PMI if needed
+        let monthlyPMI = 0;
+        if (hasPMI && downPaymentPercent < 30) {
+          monthlyPMI = (loanAmount * (pmiRate / 100)) / 12;
+        }
+
+        // Calculate other monthly costs
+        const monthlyPropertyTax = propertyTax / 12;
+        const monthlyInsurance = homeInsurance / 12;
+
+        // Total monthly payment
+        const totalMonthlyPayment =
+          monthlyPrincipalInterest +
+          monthlyPMI +
+          monthlyPropertyTax +
+          monthlyInsurance;
+
+        // Calculate total interest
+        const totalInterest =
+          monthlyPrincipalInterest * numberOfPayments - loanAmount;
+        const totalCost = loanAmount + totalInterest;
+
+        // Calculate payoff date
+        const today = new Date();
+        const payoffDate = new Date(
+          today.getFullYear() + loanTerm,
+          today.getMonth(),
+        );
+        const payoffDateStr = payoffDate.toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        });
+
+        // Update results
+        document.getElementById("monthlyPayment").textContent = formatCurrency(
+          monthlyPrincipalInterest,
+        );
+        document.getElementById("totalMonthlyPayment").textContent =
+          formatCurrency(totalMonthlyPayment);
+        document.getElementById("totalInterest").textContent =
+          formatCurrency(totalInterest);
+        document.getElementById("totalCost").textContent =
+          formatCurrency(totalCost);
+        document.getElementById("payoffDate").textContent = payoffDateStr;
+
+        // Generate amortization schedule
+        generateAmortizationSchedule(loanAmount, interestRate, loanTerm);
+
+        // Update chart
+        updateMortgageChart(
+          monthlyPrincipalInterest,
+          monthlyPMI,
+          monthlyPropertyTax,
+          monthlyInsurance,
+        );
+
+        // Show/hide PMI container
+        document.getElementById("pmiContainer").style.display = hasPMI
+          ? "block"
+          : "none";
+      }
+
+      function generateAmortizationSchedule(
+        loanAmount,
+        interestRate,
+        loanTerm,
+      ) {
+        const monthlyRate = interestRate / 100 / 12;
+        const numberOfPayments = loanTerm * 12;
+        const monthlyPayment =
+          (loanAmount *
+            (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments))) /
+          (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+
+        let balance = loanAmount;
+        let tableHTML = "";
+
+        for (let year = 1; year <= 5; year++) {
+          let yearPrincipal = 0;
+          let yearInterest = 0;
+
+          for (let month = 1; month <= 12; month++) {
+            const interestPayment = balance * monthlyRate;
+            const principalPayment = monthlyPayment - interestPayment;
+
+            yearPrincipal += principalPayment;
+            yearInterest += interestPayment;
+            balance -= principalPayment;
+          }
+
+          tableHTML += `
+                    <tr>
+                        <td>Year ${year}</td>
+                        <td>${formatCurrency(yearPrincipal)}</td>
+                        <td>${formatCurrency(yearInterest)}</td>
+                        <td>${formatCurrency(balance)}</td>
+                    </tr>
+                `;
+        }
+
+        document.getElementById("amortizationTable").innerHTML = tableHTML;
+      }
+
+      function updateMortgageChart(
+        principalInterest,
+        pmi,
+        propertyTax,
+        insurance,
+      ) {
+        const ctx = document.getElementById("mortgageChart").getContext("2d");
+
+        if (mortgageChart) {
+          mortgageChart.destroy();
+        }
+
+        const pmiValue = pmi > 0 ? pmi : 0;
+
+        mortgageChart = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: [
+              "Principal & Interest",
+              "Property Tax",
+              "Home Insurance",
+              "PMI",
+            ],
+            datasets: [
+              {
+                data: [principalInterest, propertyTax, insurance, pmiValue],
+                backgroundColor: [
+                  "rgba(102, 126, 234, 0.8)",
+                  "rgba(16, 185, 129, 0.8)",
+                  "rgba(245, 158, 11, 0.8)",
+                  "rgba(239, 68, 68, 0.8)",
+                ],
+                borderWidth: 0,
+                borderColor: "rgba(30, 41, 59, 0.5)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: "#cbd5e1",
+                  font: {
+                    family: "'Inter', sans-serif",
+                    size: 12,
+                  },
+                  padding: 20,
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.label || "";
+                    const value = context.raw || 0;
+                    const total = context.dataset.data.reduce(
+                      (a, b) => a + b,
+                      0,
+                    );
+                    const percentage = Math.round((value / total) * 100);
+                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                  },
+                },
+              },
+            },
+            cutout: "70%",
+          },
+        });
+      }
+
+      // ROI Calculator Functions - Updated for Nigerian rental market
+      function calculateROI() {
+        // Get input values - Updated to match Abuja property prices
+        const purchasePrice =
+          parseFloat(document.getElementById("purchasePrice").value) || 300000000;
+        const repairCosts =
+          parseFloat(document.getElementById("repairCosts").value) || 20000000;
+        const closingCosts =
+          parseFloat(document.getElementById("closingCosts").value) || 9000000;
+        const monthlyRent =
+          parseFloat(document.getElementById("monthlyRent").value) || 2000000;
+        const vacancyRate =
+          parseFloat(document.getElementById("vacancyRate").value) || 10;
+        const propertyTaxes =
+          parseFloat(document.getElementById("propertyTaxes").value) || 1800000;
+        const insurance =
+          parseFloat(document.getElementById("insurance").value) || 600000;
+        const maintenance =
+          parseFloat(document.getElementById("maintenance").value) || 2400000;
+        const managementFee =
+          parseFloat(document.getElementById("managementFee").value) || 10;
+        const appreciationRate =
+          parseFloat(document.getElementById("appreciationRate").value) || 15;
+
+        // Calculate total investment
+        const downPayment = purchasePrice * 0.40;
+        const totalInvestment = downPayment + repairCosts + closingCosts;
+
+        // Calculate annual income
+        const grossRent = monthlyRent * 12;
+        const vacancyLoss = grossRent * (vacancyRate / 100);
+        const effectiveRent = grossRent - vacancyLoss;
+
+        // Calculate annual expenses
+        const managementCost = effectiveRent * (managementFee / 100);
+        const totalExpenses =
+          propertyTaxes + insurance + maintenance + managementCost;
+
+        // Calculate net operating income and cash flow
+        const netOperatingIncome = effectiveRent - totalExpenses;
+        const annualCashFlow = netOperatingIncome;
+
+        // Calculate ROI metrics
+        const capRate = (netOperatingIncome / purchasePrice) * 100;
+        const cashOnCashROI = (annualCashFlow / totalInvestment) * 100;
+
+        // Calculate 5-year appreciation
+        const fiveYearAppreciation =
+          purchasePrice * Math.pow(1 + appreciationRate / 100, 5) -
+          purchasePrice;
+
+        // Update results
+        document.getElementById("totalInvestment").textContent =
+          formatCurrency(totalInvestment);
+        document.getElementById("annualCashFlow").textContent =
+          formatCurrency(annualCashFlow);
+        document.getElementById("cashOnCashROI").textContent =
+          formatPercentage(cashOnCashROI);
+        document.getElementById("capRate").textContent =
+          formatPercentage(capRate);
+        document.getElementById("fiveYearAppreciation").textContent =
+          formatCurrency(fiveYearAppreciation);
+
+        // Generate projection
+        generateROIProjection(
+          purchasePrice,
+          netOperatingIncome,
+          appreciationRate,
+          5,
+        );
+
+        // Update chart
+        updateROIChart(annualCashFlow, capRate, cashOnCashROI);
+      }
+
+      function generateROIProjection(
+        purchasePrice,
+        netOperatingIncome,
+        appreciationRate,
+        years,
+      ) {
+        let tableHTML = "";
+        let propertyValue = purchasePrice;
+        let totalCashFlow = 0;
+        let totalEquityGain = 0;
+
+        for (let year = 1; year <= years; year++) {
+          // Appreciation
+          const appreciation = propertyValue * (appreciationRate / 100);
+          propertyValue += appreciation;
+
+          // Equity gain from mortgage paydown (simplified)
+          const equityFromPaydown = purchasePrice * 0.03;
+
+          // Total equity gain
+          const totalEquity = appreciation + equityFromPaydown;
+
+          // Total return (cash flow + equity)
+          const totalReturn = netOperatingIncome + totalEquity;
+
+          // Accumulate totals
+          totalCashFlow += netOperatingIncome;
+          totalEquityGain += totalEquity;
+
+          tableHTML += `
+                    <tr>
+                        <td>Year ${year}</td>
+                        <td>${formatCurrency(netOperatingIncome)}</td>
+                        <td>${formatCurrency(propertyValue)}</td>
+                        <td>${formatCurrency(totalEquity)}</td>
+                        <td>${formatCurrency(totalReturn)}</td>
+                    </tr>
+                `;
+        }
+
+        document.getElementById("roiProjectionTable").innerHTML = tableHTML;
+      }
+
+      function updateROIChart(cashFlow, capRate, cashOnCashROI) {
+        const ctx = document.getElementById("roiChart").getContext("2d");
+
+        if (roiChart) {
+          roiChart.destroy();
+        }
+
+        roiChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["Cash Flow", "Cap Rate", "Cash on Cash ROI"],
+            datasets: [
+              {
+                label: "ROI Metrics",
+                data: [cashFlow, capRate, cashOnCashROI],
+                backgroundColor: [
+                  "rgba(102, 126, 234, 0.8)",
+                  "rgba(16, 185, 129, 0.8)",
+                  "rgba(245, 158, 11, 0.8)",
+                ],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.dataset.label || "";
+                    const value = context.raw || 0;
+                    if (context.dataIndex === 0) {
+                      return `${label}: ${formatCurrency(value)}`;
+                    } else {
+                      return `${label}: ${value.toFixed(2)}%`;
+                    }
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: {
+                  color: "rgba(102, 126, 234, 0.1)",
+                  borderColor: "rgba(102, 126, 234, 0.1)",
+                },
+                ticks: {
+                  color: "#cbd5e1",
+                  font: {
+                    family: "'Inter', sans-serif",
+                  },
+                },
+              },
+              y: {
+                grid: {
+                  color: "rgba(102, 126, 234, 0.1)",
+                  borderColor: "rgba(102, 126, 234, 0.1)",
+                },
+                ticks: {
+                  color: "#cbd5e1",
+                  font: {
+                    family: "'Inter', sans-serif",
+                  },
+                  callback: function (value) {
+                    if (this.chart.data.labels[this.index] === "Cash Flow") {
+                      return "₦" + (value / 1000000).toFixed(0) + "M";
+                    } else {
+                      return value.toFixed(1) + "%";
+                    }
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // Rent vs Buy Calculator Functions - Updated for Nigerian market
+      function calculateRentVsBuy() {
+        // Get input values - Updated for Nigeria
+        const rentAmount =
+          parseFloat(document.getElementById("rentAmount").value) || 2000000;
+        const rentIncrease =
+          parseFloat(document.getElementById("rentIncrease").value) || 10;
+        const homePrice =
+          parseFloat(document.getElementById("homePriceRent").value) || 400000000;
+        const downPaymentPercent =
+          parseFloat(document.getElementById("downPaymentRent").value) || 40;
+        const interestRate =
+          parseFloat(document.getElementById("interestRateRent").value) || 18.5;
+        const loanTerm =
+          parseInt(document.getElementById("loanTermRent").value) || 20;
+        const propertyTaxPercent =
+          parseFloat(document.getElementById("propertyTaxRent").value) || 0.6;
+        const homeInsurance =
+          parseFloat(document.getElementById("homeInsuranceRent").value) ||
+          600000;
+        const maintenancePercent =
+          parseFloat(document.getElementById("maintenanceRent").value) || 1.5;
+        const appreciationRate =
+          parseFloat(document.getElementById("appreciationRent").value) || 15;
+        const analysisPeriod =
+          parseInt(document.getElementById("analysisPeriod").value) || 10;
+        const includeTaxBenefits =
+          document.getElementById("taxBenefitsToggle").checked;
+
+        // Calculate buying costs
+        const downPayment = homePrice * (downPaymentPercent / 100);
+        const loanAmount = homePrice - downPayment;
+
+        // Calculate monthly mortgage payment
+        const monthlyInterestRate = interestRate / 100 / 12;
+        const numberOfPayments = loanTerm * 12;
+        const monthlyPrincipalInterest =
+          (loanAmount *
+            (monthlyInterestRate *
+              Math.pow(1 + monthlyInterestRate, numberOfPayments))) /
+          (Math.pow(1 + monthlyInterestRate, numberOfPayments) - 1);
+
+        // Calculate other monthly costs
+        const monthlyPropertyTax =
+          (homePrice * (propertyTaxPercent / 100)) / 12;
+        const monthlyInsurance = homeInsurance / 12;
+        const monthlyMaintenance =
+          (homePrice * (maintenancePercent / 100)) / 12;
+
+        // Total monthly buying cost
+        const totalMonthlyBuyingCost =
+          monthlyPrincipalInterest +
+          monthlyPropertyTax +
+          monthlyInsurance +
+          monthlyMaintenance;
+
+        // Calculate total costs over analysis period
+        let totalRentingCost = 0;
+        let totalBuyingCost = 0;
+        let homeEquity = downPayment;
+        let currentRent = rentAmount;
+        let tableHTML = "";
+
+        for (let year = 1; year <= analysisPeriod; year++) {
+          // Renting cost for the year
+          const yearRentCost = currentRent * 12;
+          totalRentingCost += yearRentCost;
+
+          // Buying cost for the year
+          const yearBuyingCost = totalMonthlyBuyingCost * 12;
+          totalBuyingCost += yearBuyingCost;
+
+          // Home equity buildup
+          const interestPaymentYear1 = loanAmount * (interestRate / 100);
+          const principalPaydown =
+            monthlyPrincipalInterest * 12 - interestPaymentYear1;
+
+          // Appreciation
+          const homeValue =
+            homePrice * Math.pow(1 + appreciationRate / 100, year);
+          const appreciation = homeValue - homePrice;
+
+          // Total equity gain this year
+          const equityGainThisYear = principalPaydown + appreciation;
+          homeEquity += equityGainThisYear;
+
+          // Net buying cost (cost minus equity built this year)
+          const netBuyingCostThisYear = yearBuyingCost - equityGainThisYear;
+
+          // Difference (positive means buying is cheaper)
+          const difference = yearRentCost - netBuyingCostThisYear;
+
+          tableHTML += `
+                    <tr>
+                        <td>Year ${year}</td>
+                        <td>${formatCurrency(yearRentCost)}</td>
+                        <td>${formatCurrency(yearBuyingCost)}</td>
+                        <td>${formatCurrency(equityGainThisYear)}</td>
+                        <td>${formatCurrency(netBuyingCostThisYear)}</td>
+                        <td class="${difference > 0 ? "positive" : "negative"}">
+                            ${formatCurrency(difference)}
+                        </td>
+                    </tr>
+                `;
+
+          // Increase rent for next year
+          currentRent *= 1 + rentIncrease / 100;
+        }
+
+        // Calculate net buying cost (total cost minus equity built)
+        const netBuyingCost = totalBuyingCost - (homeEquity - downPayment);
+
+        // Determine better choice
+        const betterChoice =
+          netBuyingCost < totalRentingCost ? "BUYING" : "RENTING";
+
+        // Update results
+        document.getElementById("totalRentingCost").textContent =
+          formatCurrency(totalRentingCost);
+        document.getElementById("totalBuyingCost").textContent =
+          formatCurrency(totalBuyingCost);
+        document.getElementById("homeEquity").textContent = formatCurrency(
+          homeEquity - downPayment,
+        );
+        document.getElementById("netBuyingCost").textContent =
+          formatCurrency(netBuyingCost);
+        document.getElementById("betterChoice").textContent = betterChoice;
+        document.getElementById("betterChoice").className =
+          `result-value ${betterChoice === "BUYING" ? "positive" : "negative"}`;
+
+        // Update table
+        document.getElementById("rentVsBuyTable").innerHTML = tableHTML;
+
+        // Update chart
+        updateRentVsBuyChart(
+          totalRentingCost,
+          totalBuyingCost,
+          homeEquity - downPayment,
+        );
+      }
+
+      function updateRentVsBuyChart(rentCost, buyCost, equity) {
+        const ctx = document.getElementById("rentVsBuyChart").getContext("2d");
+
+        if (rentVsBuyChart) {
+          rentVsBuyChart.destroy();
+        }
+
+        const netBuyCost = buyCost - equity;
+
+        rentVsBuyChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: [
+              "Total Renting Cost",
+              "Total Buying Cost",
+              "Equity Built",
+              "Net Buying Cost",
+            ],
+            datasets: [
+              {
+                label: "10-Year Analysis",
+                data: [rentCost, buyCost, equity, netBuyCost],
+                backgroundColor: [
+                  "rgba(102, 126, 234, 0.8)",
+                  "rgba(239, 68, 68, 0.8)",
+                  "rgba(16, 185, 129, 0.8)",
+                  "rgba(245, 158, 11, 0.8)",
+                ],
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.dataset.label || "";
+                    const value = context.raw || 0;
+                    return `${label}: ${formatCurrency(value)}`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: {
+                  color: "rgba(102, 126, 234, 0.1)",
+                  borderColor: "rgba(102, 126, 234, 0.1)",
+                },
+                ticks: {
+                  color: "#cbd5e1",
+                  font: {
+                    family: "'Inter', sans-serif",
+                  },
+                },
+              },
+              y: {
+                grid: {
+                  color: "rgba(102, 126, 234, 0.1)",
+                  borderColor: "rgba(102, 126, 234, 0.1)",
+                },
+                ticks: {
+                  color: "#cbd5e1",
+                  font: {
+                    family: "'Inter', sans-serif",
+                  },
+                  callback: function (value) {
+                    return "₦" + (value / 1000000).toFixed(0) + "M";
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // Initialize range sliders
+      document.querySelectorAll('input[type="range"]').forEach((slider) => {
+        const valueElement = document.getElementById(
+          slider.id.replace("Range", "Value"),
+        );
+        const inputElement = document.getElementById(
+          slider.id.replace("Range", ""),
+        );
+
+        if (valueElement && inputElement) {
+          // Update value display
+          slider.addEventListener("input", function () {
+            if (slider.id.includes("Price") || slider.id.includes("Payment")) {
+              valueElement.textContent = formatCurrency(parseFloat(this.value));
+            } else if (slider.id.includes("Rate")) {
+              valueElement.textContent =
+                parseFloat(this.value).toFixed(3) + "%";
+            }
+            inputElement.value = this.value;
+
+            // Trigger calculation if on mortgage tool
+            if (
+              document
+                .getElementById("mortgageTool")
+                .classList.contains("active")
+            ) {
+              calculateMortgage();
+            }
+          });
+
+          // Update slider when input changes
+          inputElement.addEventListener("input", function () {
+            slider.value = this.value;
+            if (slider.id.includes("Price") || slider.id.includes("Payment")) {
+              valueElement.textContent = formatCurrency(parseFloat(this.value));
+            } else if (slider.id.includes("Rate")) {
+              valueElement.textContent =
+                parseFloat(this.value).toFixed(3) + "%";
+            }
+
+            // Trigger calculation if on mortgage tool
+            if (
+              document
+                .getElementById("mortgageTool")
+                .classList.contains("active")
+            ) {
+              calculateMortgage();
+            }
+          });
+        }
+      });
+
+      // PMI toggle
+      document
+        .getElementById("pmiToggle")
+        .addEventListener("change", function () {
+          document.getElementById("pmiContainer").style.display = this.checked
+            ? "block"
+            : "none";
+          if (
+            document.getElementById("mortgageTool").classList.contains("active")
+          ) {
+            calculateMortgage();
+          }
+        });
+
+      // Sync down payment percentage and amount
+      document
+        .getElementById("downPaymentPercent")
+        .addEventListener("input", function () {
+          const homePrice =
+            parseFloat(document.getElementById("homePrice").value) || 3000000000;
+          const percent = parseFloat(this.value) || 20;
+          const amount = homePrice * (percent / 100);
+
+          document.getElementById("downPayment").value = Math.round(amount);
+          document.getElementById("downPaymentRange").value =
+            Math.round(amount);
+          document.getElementById("downPaymentValue").textContent =
+            formatCurrency(Math.round(amount));
+
+          if (
+            document.getElementById("mortgageTool").classList.contains("active")
+          ) {
+            calculateMortgage();
+          }
+        });
+
+      document
+        .getElementById("downPayment")
+        .addEventListener("input", function () {
+          const homePrice =
+            parseFloat(document.getElementById("homePrice").value) || 3000000000;
+          const amount = parseFloat(this.value) || 600000000;
+          const percent = (amount / homePrice) * 100;
+
+          document.getElementById("downPaymentPercent").value =
+            percent.toFixed(1);
+          document.getElementById("downPaymentRange").value = amount;
+          document.getElementById("downPaymentValue").textContent =
+            formatCurrency(amount);
+
+          if (
+            document.getElementById("mortgageTool").classList.contains("active")
+          ) {
+            calculateMortgage();
+          }
+        });
+
+      // Sidebar functionality
+      function setupSidebar() {
+        const sidebar = document.getElementById("appSidebar");
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+        const body = document.body;
+
+        // Toggle sidebar
+        function toggleSidebar() {
+          sidebar.classList.toggle("collapsed");
+          body.classList.toggle("sidebar-collapsed");
+
+          // Update toggle button icon
+          if (sidebar.classList.contains("collapsed")) {
+            sidebarToggle.innerHTML = "→";
+          } else {
+            sidebarToggle.innerHTML = "←";
+          }
+        }
+
+        // Desktop toggle
+        sidebarToggle.addEventListener("click", toggleSidebar);
+
+        // Mobile menu toggle
+        if (mobileMenuToggle) {
+          mobileMenuToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("expanded");
+            this.classList.toggle("active");
+          });
+        }
+
+        // Handle sidebar item clicks
+        const sidebarItems = document.querySelectorAll(".sidebar-item");
+        sidebarItems.forEach((item) => {
+          item.addEventListener("click", function () {
+            // Remove active class from all items
+            sidebarItems.forEach((i) => i.classList.remove("active"));
+            // Add active class to clicked item
+            this.classList.add("active");
+
+            // Get the section to show
+            const section = this.dataset.section;
+            console.log(`Navigating to ${section} section`);
+
+            // In a real app, you would load content for this section
+            // For now, just show an alert
+            const sectionNames = {
+              dashboard: "Home/Dashboard",
+              "aria-ai": "Aria AI",
+              "markets-insights": "Markets & Insights",
+              "listings-services": "Listings & Services",
+              "company-brand": "Company & Brand",
+              portfolio: "Portfolio Management",
+              investment: "Investment Tools",
+            };
+
+            // Update page title to show selected section
+            document.title = `RealEstatePro - ${sectionNames[section] || section}`;
+
+            // On mobile, close sidebar after clicking
+            if (window.innerWidth <= 1024) {
+              sidebar.classList.remove("expanded");
+              if (mobileMenuToggle) {
+                mobileMenuToggle.classList.remove("active");
+              }
+            }
+          });
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener("click", function (event) {
+          if (window.innerWidth <= 1024) {
+            const isClickInsideSidebar = sidebar.contains(event.target);
+            const isClickOnMobileToggle =
+              mobileMenuToggle && mobileMenuToggle.contains(event.target);
+
+            if (
+              !isClickInsideSidebar &&
+              !isClickOnMobileToggle &&
+              sidebar.classList.contains("expanded")
+            ) {
+              sidebar.classList.remove("expanded");
+              if (mobileMenuToggle) {
+                mobileMenuToggle.classList.remove("active");
+              }
+            }
+          }
+        });
+
+        // Handle window resize
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 1024) {
+            // On desktop, ensure sidebar is visible
+            sidebar.classList.remove("expanded");
+            if (mobileMenuToggle) {
+              mobileMenuToggle.classList.remove("active");
+            }
+          }
+        });
+      }
+
+      // Initialize mortgage calculator and sidebar on load
+      document.addEventListener("DOMContentLoaded", function () {
+        calculateMortgage();
+        calculateROI();
+        calculateRentVsBuy();
+
+        // Setup sidebar
+        setupSidebar();
+      });
+    </script>
+  </body>
+</html>

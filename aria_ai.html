@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARIA Abuja Real Estate AI</title>
+
+    <style>
+      :root {
+        /* App-like palette (purple/blue) */
+        --bg0: #070813;
+        --bg1: #0a0f1f;
+        --bg2: #141132;
+        --glowA: rgba(99, 102, 241, 0.16); /* indigo */
+        --glowB: rgba(168, 85, 247, 0.14); /* purple */
+        --glowC: rgba(59, 130, 246, 0.12); /* blue */
+
+        --text: #f5f5ff;
+        --muted: rgba(245, 245, 255, 0.7);
+        --subtle: rgba(245, 245, 255, 0.52);
+        --border: rgba(255, 255, 255, 0.1);
+
+        --good: #22c55e;
+        --warn: #f59e0b;
+
+        --card: rgba(10, 12, 22, 0.6);
+        --card2: rgba(10, 12, 22, 0.4);
+
+        --accent: #7c3aed; /* purple */
+        --accent2: #2563eb; /* blue */
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        overflow: hidden;
+
+        /* “Beautiful font like Cambria” */
+        font-family: Cambria, "Times New Roman", Georgia, serif;
+        background:
+          radial-gradient(
+            1200px 800px at 25% 15%,
+            var(--glowC),
+            transparent 55%
+          ),
+          radial-gradient(
+            1000px 700px at 80% 35%,
+            var(--glowB),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 50% 95%,
+            var(--glowA),
+            transparent 60%
+          ),
+          radial-gradient(
+            1400px 900px at 50% 50%,
+            rgba(0, 0, 0, 0.65),
+            transparent 60%
+          ),
+          linear-gradient(180deg, var(--bg0), var(--bg1) 35%, var(--bg2));
+      }
+
+      /* Starfield layers */
+      .stars,
+      .stars2,
+      .stars3 {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.9;
+      }
+
+      @keyframes starDrift {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-2000px);
+        }
+      }
+
+      /* Shortened stars for readability; replace with your full lists if you want */
+      .stars {
+        width: 1px;
+        height: 1px;
+        background: transparent;
+        box-shadow:
+          120px 400px rgba(255, 255, 255, 0.9),
+          900px 120px rgba(255, 255, 255, 0.85),
+          1400px 800px rgba(255, 255, 255, 0.8),
+          600px 950px rgba(255, 255, 255, 0.85),
+          300px 1200px rgba(255, 255, 255, 0.9),
+          1600px 300px rgba(255, 255, 255, 0.85);
+        animation: starDrift 70s linear infinite;
+      }
+      .stars::after {
+        content: "";
+        position: absolute;
+        top: 2000px;
+        width: 1px;
+        height: 1px;
+        box-shadow:
+          120px 400px rgba(255, 255, 255, 0.9),
+          900px 120px rgba(255, 255, 255, 0.85),
+          1400px 800px rgba(255, 255, 255, 0.8),
+          600px 950px rgba(255, 255, 255, 0.85),
+          300px 1200px rgba(255, 255, 255, 0.9),
+          1600px 300px rgba(255, 255, 255, 0.85);
+      }
+
+      .stars2 {
+        width: 2px;
+        height: 2px;
+        background: transparent;
+        box-shadow:
+          200px 200px rgba(255, 255, 255, 0.75),
+          1100px 600px rgba(255, 255, 255, 0.7),
+          1500px 1400px rgba(255, 255, 255, 0.65),
+          800px 300px rgba(255, 255, 255, 0.7);
+        animation: starDrift 120s linear infinite;
+      }
+      .stars2::after {
+        content: "";
+        position: absolute;
+        top: 2000px;
+        width: 2px;
+        height: 2px;
+        box-shadow:
+          200px 200px rgba(255, 255, 255, 0.75),
+          1100px 600px rgba(255, 255, 255, 0.7),
+          1500px 1400px rgba(255, 255, 255, 0.65),
+          800px 300px rgba(255, 255, 255, 0.7);
+      }
+
+      .stars3 {
+        width: 3px;
+        height: 3px;
+        background: transparent;
+        box-shadow:
+          500px 600px rgba(255, 255, 255, 0.55),
+          1300px 100px rgba(255, 255, 255, 0.5),
+          1700px 900px rgba(255, 255, 255, 0.5);
+        animation: starDrift 160s linear infinite;
+      }
+      .stars3::after {
+        content: "";
+        position: absolute;
+        top: 2000px;
+        width: 3px;
+        height: 3px;
+        box-shadow:
+          500px 600px rgba(255, 255, 255, 0.55),
+          1300px 100px rgba(255, 255, 255, 0.5),
+          1700px 900px rgba(255, 255, 255, 0.5);
+      }
+
+      /* Layout */
+      .ui {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        padding: 18px;
+        border-right: 1px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          rgba(8, 10, 20, 0.75),
+          rgba(8, 10, 20, 0.5)
+        );
+        backdrop-filter: blur(16px);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .brandRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--good);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.14);
+      }
+      .brandName {
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-family: Cambria, "Times New Roman", Georgia, serif;
+      }
+
+      .newBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(99, 102, 241, 0.28);
+        background: rgba(99, 102, 241, 0.12);
+        color: rgba(245, 245, 255, 0.92);
+        cursor: pointer;
+      }
+      .newBtn:hover {
+        background: rgba(99, 102, 241, 0.16);
+        transform: translateY(-1px);
+      }
+
+      .search input {
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(10, 12, 22, 0.35);
+        color: var(--text);
+        outline: none;
+        font-family: Cambria, "Times New Roman", Georgia, serif;
+      }
+      .search input::placeholder {
+        color: var(--subtle);
+      }
+
+      .chatList {
+        flex: 1;
+        overflow: auto;
+        padding-right: 4px;
+      }
+      .chatItem {
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .chatItem:hover {
+        background: rgba(10, 12, 22, 0.35);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .chatItem.active {
+        background: rgba(10, 12, 22, 0.55);
+        border-color: rgba(124, 58, 237, 0.35);
+      }
+      .chatTitle {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chatMeta {
+        color: var(--subtle);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .footer {
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--subtle);
+        font-size: 12px;
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(10, 12, 22, 0.35);
+        color: rgba(245, 245, 255, 0.9);
+      }
+
+      /* Main */
+      .main {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          rgba(8, 10, 20, 0.55),
+          rgba(8, 10, 20, 0)
+        );
+        backdrop-filter: blur(16px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .topTitle {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .topTitle h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .topTitle .sub {
+        color: var(--subtle);
+        font-size: 13px;
+      }
+
+      .chips {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chip {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(10, 12, 22, 0.35);
+        color: rgba(245, 245, 255, 0.9);
+        font-size: 12px;
+      }
+      .chip.link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .chipIcon {
+        font-size: 14px;
+        line-height: 1;
+      }
+      .chip.ok {
+        border-color: rgba(34, 197, 94, 0.25);
+        background: rgba(34, 197, 94, 0.1);
+      }
+      .chip.warn {
+        border-color: rgba(245, 158, 11, 0.25);
+        background: rgba(245, 158, 11, 0.1);
+      }
+      /* Unified status line */
+      .statusLine {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Separator dot */
+      .dotSep {
+        color: rgba(245, 245, 255, 0.45);
+        font-size: 14px;
+        margin: 0 2px;
+      }
+
+      /* Home link chip */
+      .chip.link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      /* Active Home state */
+      .chip.link.active {
+        border-color: rgba(124, 58, 237, 0.45);
+        background: rgba(124, 58, 237, 0.18);
+      }
+
+      /* Icon sizing */
+      .chipIcon {
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .chip {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(10, 12, 22, 0.35);
+        font-size: 12px;
+        color: white;
+      }
+
+      .chip.ok {
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.25);
+      }
+
+      .chip.warn {
+        background: rgba(245, 158, 11, 0.1);
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+
+      /* 🔹 Home chip integration */
+      .chip.link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .chipIcon {
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      .messages {
+        flex: 1;
+        overflow: auto;
+        padding: 18px 18px 10px;
+      }
+
+      .empty {
+        max-width: 900px;
+        margin: 9vh auto 0;
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        backdrop-filter: blur(16px);
+      }
+      .empty h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      .empty p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .row {
+        max-width: 980px;
+        margin: 0 auto;
+        display: flex;
+        gap: 10px;
+        padding: 8px 0;
+      }
+      .row.user {
+        justify-content: flex-end;
+      }
+
+      .bubble {
+        max-width: min(760px, 92%);
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: var(--card2);
+        backdrop-filter: blur(16px);
+        padding: 14px 14px 12px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        line-height: 1.55;
+        font-size: 16px;
+      }
+      .bubble.user {
+        border-color: rgba(37, 99, 235, 0.3);
+        background: rgba(37, 99, 235, 0.12);
+      }
+
+      .bubbleActions {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .miniBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.35);
+        color: rgba(245, 245, 255, 0.92);
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .miniBtn:hover {
+        background: rgba(10, 12, 22, 0.5);
+      }
+
+      .miniBtn.primary {
+        border-color: rgba(124, 58, 237, 0.35);
+        background: rgba(124, 58, 237, 0.14);
+      }
+
+      .miniBtn.blue {
+        border-color: rgba(37, 99, 235, 0.35);
+        background: rgba(37, 99, 235, 0.14);
+      }
+
+      .miniBtn.warn {
+        border-color: rgba(245, 158, 11, 0.35);
+        background: rgba(245, 158, 11, 0.12);
+      }
+
+      /* Composer */
+      .composerWrap {
+        padding: 12px 18px 18px;
+      }
+
+      .composer {
+        max-width: 980px;
+        margin: 0 auto;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.55);
+        backdrop-filter: blur(18px);
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      }
+
+      .composerTop {
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .statusLeft {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--good);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.12);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+
+      .composerInput {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text);
+        resize: none;
+        min-height: 92px;
+        font-size: 16px;
+        line-height: 1.55;
+        font-family: Cambria, "Times New Roman", Georgia, serif;
+      }
+      .composerInput::placeholder {
+        color: var(--subtle);
+      }
+
+      .composerBottom {
+        padding: 10px 12px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .leftTools,
+      .rightTools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .iconBtn {
+        height: 42px;
+        width: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.35);
+        cursor: pointer;
+      }
+      .iconBtn:hover {
+        background: rgba(10, 12, 22, 0.55);
+      }
+
+      .sendBtn {
+        height: 42px;
+        padding: 0 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(37, 99, 235, 0.35);
+        background: linear-gradient(
+          90deg,
+          rgba(37, 99, 235, 0.9),
+          rgba(124, 58, 237, 0.9)
+        );
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .sendBtn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+      }
+
+      .counter {
+        color: var(--subtle);
+        font-size: 12px;
+        min-width: 68px;
+        text-align: right;
+      }
+
+      .hint {
+        margin-top: 10px;
+        max-width: 980px;
+        margin-left: auto;
+        margin-right: auto;
+        color: var(--subtle);
+        font-size: 13px;
+      }
+
+      /* Modal */
+      .modalBackdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .modal {
+        width: min(980px, 96vw);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.92);
+        backdrop-filter: blur(18px);
+        overflow: hidden;
+      }
+      .modalHeader {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .modalHeader h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .modalBody {
+        padding: 14px 16px 16px;
+        display: grid;
+        gap: 12px;
+      }
+      .modalGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        color: var(--subtle);
+        margin-bottom: 6px;
+      }
+      .field textarea,
+      .field input {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.55);
+        color: var(--text);
+        padding: 12px;
+        outline: none;
+        font-family: Cambria, "Times New Roman", Georgia, serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .field textarea {
+        min-height: 220px;
+        resize: vertical;
+      }
+
+      .modalActions {
+        padding: 12px 16px 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 10px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 12, 22, 0.35);
+        color: rgba(245, 245, 255, 0.92);
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .btn.primary {
+        border-color: rgba(124, 58, 237, 0.35);
+        background: rgba(124, 58, 237, 0.16);
+      }
+      .btn.blue {
+        border-color: rgba(37, 99, 235, 0.35);
+        background: rgba(37, 99, 235, 0.14);
+      }
+      .btn:hover {
+        background: rgba(10, 12, 22, 0.55);
+      }
+
+      /* Responsive */
+      @media (max-width: 980px) {
+        body {
+          overflow: auto;
+        }
+        .ui {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: sticky;
+          top: 0;
+          z-index: 5;
+        }
+        .modalGrid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+
+    <div class="ui">
+      <aside class="sidebar">
+        <div class="brandRow">
+          <div class="brand">
+            <div class="dot"></div>
+            <div class="brandName">ARIA Assistant</div>
+          </div>
+          <button class="newBtn" id="newChatBtn" title="New chat">
+            <span>＋</span><span>New</span>
+          </button>
+        </div>
+
+        <div class="search">
+          <input
+            id="searchChats"
+            placeholder="Search chats..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="chatList" id="chatList"></div>
+
+        <div class="footer">
+          <span class="pill" id="chatCount">0 chats</span>
+          <span class="pill" id="apiStatus">API: ?</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="topTitle">
+            <h1 id="activeChatTitle">New chat</h1>
+            <div class="sub">
+              🏙️ Ask about Abuja properties, neighborhoods, pricing, and
+              options…
+            </div>
+          </div>
+
+          <!-- ✅ HOME + FASTAPI + CONNECTED -->
+          <div class="chips">
+            <a href="index.html" class="chip link">
+              <span class="chipIcon">🏠</span>
+              <span>Home</span>
+            </a>
+
+            <span class="chip">Aria AI</span>
+            <span class="chip warn" id="backendChip">Checking…</span>
+          </div>
+        </div>
+
+        <section class="messages" id="messages">
+          <div class="empty" id="emptyState">
+            <h2>✨ What would you like to explore today?</h2>
+            <p>
+              Ask ARIA anything about Abuja real estate — neighborhoods, price
+              ranges, and premium listings.
+              <br /><br />
+              Try: <b>“Best areas for apartments in Abuja”</b> or
+              <b>“Show me luxury options in Maitama under ₦1B”</b>.
+            </p>
+          </div>
+        </section>
+
+        <div class="composerWrap">
+          <div class="composer">
+            <div class="composerTop">
+              <div class="statusLeft">
+                <span class="pulse"></span>
+                <span>ARIA Real Estate AI •</span>
+              </div>
+
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  color: var(--subtle);
+                  font-size: 12px;
+                  cursor: pointer;
+                "
+              >
+                <input id="autoRead" type="checkbox" />
+                🔊 Auto-read replies
+              </label>
+            </div>
+
+            <textarea
+              class="composerInput"
+              id="prompt"
+              placeholder="Ask: “Best areas for apartments in Abuja?”"
+              maxlength="2000"
+            ></textarea>
+
+            <div class="composerBottom">
+              <div class="leftTools">
+                <!-- Attachment button -->
+                <button
+                  class="iconBtn"
+                  id="attachBtn"
+                  title="Add photos & files"
+                >
+                  <!-- Paperclip icon (inline SVG) -->
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l10.6-10.6a4 4 0 0 1 5.66 5.66l-10.6 10.6a2 2 0 0 1-2.83-2.83l9.9-9.9"
+                    />
+                  </svg>
+                </button>
+                <input id="fileInput" type="file" multiple hidden />
+
+                <!-- Microphone button -->
+                <button
+                  class="iconBtn"
+                  id="micBtn"
+                  title="Dictate (Speech to Text)"
+                >
+                  <!-- Mic icon (inline SVG) -->
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"
+                    />
+                    <path d="M19 11a7 7 0 0 1-14 0" />
+                    <path d="M12 18v4" />
+                    <path d="M8 22h8" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="rightTools">
+                <div class="counter"><span id="count">0</span>/2000</div>
+                <button class="sendBtn" id="sendBtn" type="button" title="Send">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint">
+            ⌨️ Press <b>Enter</b> to send • <b>Shift+Enter</b> for new line • 🎙️
+            Dictate with mic • 📎 Attach files
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modalBackdrop" id="modalBackdrop">
+      <div class="modal">
+        <div class="modalHeader">
+          <h3>✍️ Edit response with ARIA</h3>
+          <button class="btn" id="closeModalBtn">Close</button>
+        </div>
+
+        <div class="modalBody">
+          <div class="modalGrid">
+            <div class="field">
+              <label>Original response</label>
+              <textarea id="modalOriginal" readonly></textarea>
+            </div>
+            <div class="field">
+              <label>Your edited version (or patch)</label>
+              <textarea
+                id="modalEdited"
+                placeholder="Example: replace ‘apartments’ with ‘duplex’ and keep the tone premium."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Optional instruction (style/tone)</label>
+            <input
+              id="modalInstruction"
+              placeholder="Example: Make it more premium, concise, and add helpful emojis."
+            />
+          </div>
+        </div>
+
+        <div class="modalActions">
+          <button class="btn blue" id="applyEditBtn">
+            ✨ Apply edit (Refine)
+          </button>
+          <button class="btn primary" id="applyPartialBtn">
+            🧩 Regenerate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =========================
+      // CONFIG
+      // =========================
+      const API_BASE = "https://aria-ai-r6g6.onrender.com";
+      const STORAGE_KEY = "aria_ai_threads_v2_multimodal";
+
+      // =========================
+      // STATE + UI REFS
+      // =========================
+      const els = {
+        chatList: document.getElementById("chatList"),
+        searchChats: document.getElementById("searchChats"),
+        chatCount: document.getElementById("chatCount"),
+        activeChatTitle: document.getElementById("activeChatTitle"),
+        messages: document.getElementById("messages"),
+        emptyState: document.getElementById("emptyState"),
+        prompt: document.getElementById("prompt"),
+        count: document.getElementById("count"),
+        sendBtn: document.getElementById("sendBtn"),
+        newChatBtn: document.getElementById("newChatBtn"),
+        apiStatus: document.getElementById("apiStatus"),
+        backendChip: document.getElementById("backendChip"),
+        autoRead: document.getElementById("autoRead"),
+
+        attachBtn: document.getElementById("attachBtn"),
+        fileInput: document.getElementById("fileInput"),
+        micBtn: document.getElementById("micBtn"),
+
+        modalBackdrop: document.getElementById("modalBackdrop"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        modalOriginal: document.getElementById("modalOriginal"),
+        modalEdited: document.getElementById("modalEdited"),
+        modalInstruction: document.getElementById("modalInstruction"),
+        applyEditBtn: document.getElementById("applyEditBtn"),
+        applyPartialBtn: document.getElementById("applyPartialBtn"),
+      };
+
+      const uid = () =>
+        Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { activeId: null, threads: [] };
+          return JSON.parse(raw);
+        } catch {
+          return { activeId: null, threads: [] };
+        }
+      }
+      function saveState(state) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+
+      function ensureFirstChat() {
+        if (state.threads.length === 0) {
+          const id = uid();
+          state.threads.unshift({
+            id,
+            title: "New chat",
+            createdAt: Date.now(),
+            messages: [],
+          });
+          state.activeId = id;
+          saveState(state);
+        } else if (!state.activeId) {
+          state.activeId = state.threads[0].id;
+          saveState(state);
+        }
+      }
+
+      function getActiveThread() {
+        return state.threads.find((t) => t.id === state.activeId) || null;
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString(undefined, {
+          month: "short",
+          day: "2-digit",
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function renderSidebar() {
+        const q = (els.searchChats.value || "").toLowerCase().trim();
+        const threads = state.threads.filter((t) =>
+          t.title.toLowerCase().includes(q),
+        );
+
+        els.chatList.innerHTML = "";
+        threads.forEach((t) => {
+          const item = document.createElement("div");
+          item.className =
+            "chatItem" + (t.id === state.activeId ? " active" : "");
+          item.innerHTML = `
+            <div class="chatTitle" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>
+            <div class="chatMeta">${formatTime(t.createdAt)}</div>
+          `;
+          item.addEventListener("click", () => {
+            state.activeId = t.id;
+            saveState(state);
+            renderAll();
+          });
+          els.chatList.appendChild(item);
+        });
+
+        els.chatCount.textContent = `${state.threads.length} chat${state.threads.length === 1 ? "" : "s"}`;
+      }
+
+      function renderMessages() {
+        const thread = getActiveThread();
+        if (!thread) return;
+
+        els.activeChatTitle.textContent = thread.title || "New chat";
+        els.messages.querySelectorAll(".row").forEach((n) => n.remove());
+
+        const hasMsgs = thread.messages.length > 0;
+        els.emptyState.style.display = hasMsgs ? "none" : "block";
+
+        thread.messages.forEach((m) => {
+          const row = document.createElement("div");
+          row.className = "row " + (m.role === "user" ? "user" : "assistant");
+
+          const bubble = document.createElement("div");
+          bubble.className =
+            "bubble " + (m.role === "user" ? "user" : "assistant");
+          bubble.textContent = m.content;
+
+          row.appendChild(bubble);
+
+          // Assistant actions: Edit/Partial/TTS
+          if (m.role === "assistant" && !m.isThinking) {
+            const actions = document.createElement("div");
+            actions.className = "bubbleActions";
+            actions.innerHTML = `
+              <button class="miniBtn primary">✍️ Edit response with ARIA</button>
+              <button class="miniBtn">🧩Regenerate</button>
+              <button class="miniBtn blue">🔊 Read aloud</button>
+              <button class="miniBtn warn">🛑 Stop</button>
+            `;
+
+            const [editBtn, partialBtn, readBtn, stopBtn] =
+              actions.querySelectorAll("button");
+
+            editBtn.addEventListener("click", () => openEditModal(m, "refine"));
+            partialBtn.addEventListener("click", () =>
+              openEditModal(m, "partial"),
+            );
+            readBtn.addEventListener("click", () => speak(m.content));
+            stopBtn.addEventListener("click", stopSpeech);
+
+            bubble.appendChild(actions);
+          }
+
+          els.messages.appendChild(row);
+        });
+
+        els.messages.scrollTop = els.messages.scrollHeight;
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderMessages();
+      }
+
+      function setTitleFromFirstUserMessage(thread) {
+        const firstUser = thread.messages.find((m) => m.role === "user");
+        if (!firstUser) return;
+        const raw = firstUser.content.trim().replace(/\s+/g, " ");
+        thread.title =
+          raw.length > 38 ? raw.slice(0, 38) + "…" : raw || "New chat";
+      }
+
+      function addMessage(role, content, extra = {}) {
+        const thread = getActiveThread();
+        if (!thread) return;
+
+        thread.messages.push({
+          id: uid(),
+          role,
+          content,
+          at: Date.now(),
+          ...extra,
+        });
+
+        if (role === "user" && (thread.title === "New chat" || !thread.title)) {
+          setTitleFromFirstUserMessage(thread);
+        }
+
+        // move active to top
+        state.threads = [
+          thread,
+          ...state.threads.filter((t) => t.id !== thread.id),
+        ];
+        saveState(state);
+        renderAll();
+      }
+
+      function updateCounter() {
+        els.count.textContent = String(els.prompt.value.length);
+      }
+
+      // =========================
+      // BACKEND CALLS
+      // =========================
+      async function healthCheck() {
+        try {
+          const res = await fetch(`${API_BASE}/api/health`);
+          if (!res.ok) throw new Error("health not ok");
+          els.apiStatus.textContent = "OK";
+          els.backendChip.textContent = "Connected";
+          els.backendChip.className = "chip ok";
+        } catch {
+          els.apiStatus.textContent = "API: ERR";
+          els.backendChip.textContent = "Disconnected";
+          els.backendChip.className = "chip warn";
+        }
+      }
+
+      async function askBackend(message, attachments = []) {
+        // NOTE: Your backend /chat currently expects JSON {message: "..."}
+        // UI supports attachments; we show them but send only text by default.
+        // If you later add upload support, switch to FormData here.
+        const res = await fetch(`${API_BASE}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Backend ${res.status}: ${errText}`);
+        }
+        return res.json(); // { reply: "..." }
+      }
+
+      async function refineBackend(
+        original_text,
+        edited_text,
+        instruction = "",
+      ) {
+        const res = await fetch(`${API_BASE}/api/ai/refine`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            original_text,
+            edited_text:
+              edited_text +
+              (instruction ? "\n\nInstruction: " + instruction : ""),
+          }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Refine ${res.status}: ${errText}`);
+        }
+        return res.json(); // { response: "..." }
+      }
+
+      async function partialBackend(full_text, selected_text, instruction) {
+        const res = await fetch(`${API_BASE}/api/ai/partial`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_text, selected_text, instruction }),
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Partial ${res.status}: ${errText}`);
+        }
+        return res.json(); // { response: "..." }
+      }
+
+      // =========================
+      // SEND FLOW
+      // =========================
+      let stagedFiles = [];
+
+      async function handleSend() {
+        const text = els.prompt.value.trim();
+        if (!text && stagedFiles.length === 0) return;
+
+        // show user message
+        const attachmentNote = stagedFiles.length
+          ? `\n\n📎 Attachments selected (${stagedFiles.length}): ${stagedFiles.map((f) => f.name).join(", ")}`
+          : "";
+
+        addMessage("user", text + attachmentNote);
+        els.prompt.value = "";
+        updateCounter();
+
+        // assistant "thinking"
+        const thread = getActiveThread();
+        const thinkingId = uid();
+        thread.messages.push({
+          id: thinkingId,
+          role: "assistant",
+          content: "⏳ Thinking…",
+          at: Date.now(),
+          isThinking: true,
+        });
+        saveState(state);
+        renderAll();
+
+        try {
+          const data = await askBackend(text, stagedFiles);
+          stagedFiles = []; // clear after send
+          const reply = data.reply ?? JSON.stringify(data, null, 2);
+
+          const t = getActiveThread();
+          const idx = t.messages.findIndex((m) => m.id === thinkingId);
+          if (idx !== -1) {
+            t.messages[idx] = {
+              ...t.messages[idx],
+              content: reply,
+              isThinking: false,
+            };
+          }
+
+          saveState(state);
+          renderAll();
+
+          if (els.autoRead.checked) speak(reply);
+        } catch (err) {
+          const t = getActiveThread();
+          const idx = t.messages.findIndex((m) => m.id === thinkingId);
+          if (idx !== -1) {
+            t.messages[idx] = {
+              ...t.messages[idx],
+              content: `⚠️ ${err.message}`,
+              isThinking: false,
+            };
+          }
+          saveState(state);
+          renderAll();
+        }
+      }
+
+      function newChat() {
+        const id = uid();
+        state.threads.unshift({
+          id,
+          title: "New chat",
+          createdAt: Date.now(),
+          messages: [],
+        });
+        state.activeId = id;
+        saveState(state);
+        renderAll();
+        els.prompt.focus();
+      }
+
+      // =========================
+      // TTS (Text to Speech)
+      // =========================
+      let currentUtterance = null;
+
+      function speak(text) {
+        try {
+          stopSpeech();
+          if (!("speechSynthesis" in window)) {
+            addMessage("assistant", "⚠️ TTS not supported in this browser.");
+            return;
+          }
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 1.0;
+          u.pitch = 1.0;
+          u.lang = "en-US";
+          currentUtterance = u;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          addMessage("assistant", `⚠️ TTS error: ${e.message}`);
+        }
+      }
+
+      function stopSpeech() {
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          currentUtterance = null;
+        } catch {}
+      }
+
+      // =========================
+      // STT (Speech to Text) - Web Speech API
+      // =========================
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognizer = null;
+      let isListening = false;
+
+      function setupSTT() {
+        if (!SpeechRecognition) return;
+        recognizer = new SpeechRecognition();
+        recognizer.continuous = false;
+        recognizer.interimResults = true;
+        recognizer.lang = "en-US";
+
+        recognizer.onstart = () => {
+          isListening = true;
+          els.micBtn.style.borderColor = "rgba(245,158,11,0.45)";
+        };
+
+        recognizer.onend = () => {
+          isListening = false;
+          els.micBtn.style.borderColor = "rgba(255,255,255,0.12)";
+        };
+
+        recognizer.onerror = () => {
+          isListening = false;
+          els.micBtn.style.borderColor = "rgba(255,255,255,0.12)";
+        };
+
+        recognizer.onresult = (event) => {
+          let finalText = "";
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalText += transcript;
+            else interim += transcript;
+          }
+          const current = els.prompt.value;
+          // keep it simple: append final text; show interim as well
+          if (finalText) {
+            els.prompt.value =
+              (current ? current + " " : "") + finalText.trim();
+            updateCounter();
+          }
+        };
+      }
+
+      function toggleMic() {
+        if (!recognizer) {
+          addMessage(
+            "assistant",
+            "⚠️ Speech-to-text isn’t supported in this browser (try Chrome).",
+          );
+          return;
+        }
+        if (isListening) {
+          recognizer.stop();
+        } else {
+          recognizer.start();
+        }
+      }
+
+      // =========================
+      // Attachments (UI-ready)
+      // =========================
+      els.attachBtn.addEventListener("click", () => els.fileInput.click());
+      els.fileInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        stagedFiles = [...stagedFiles, ...files];
+        addMessage(
+          "assistant",
+          `📎 Added ${files.length} file(s):\n• ${files.map((f) => f.name).join("\n• ")}\n\n(Next step: if you want the backend to actually read these files, we’ll add upload + parsing.)`,
+        );
+        els.fileInput.value = "";
+      });
+
+      // =========================
+      // Edit / Partial regenerate modal
+      // =========================
+      let modalTargetMessageId = null;
+      let modalMode = "refine"; // refine | partial
+
+      function openEditModal(messageObj, mode) {
+        modalTargetMessageId = messageObj.id;
+        modalMode = mode;
+
+        els.modalOriginal.value = messageObj.content || "";
+        els.modalEdited.value = "";
+        els.modalInstruction.value = "";
+
+        els.applyEditBtn.style.display =
+          mode === "refine" ? "inline-block" : "none";
+        els.applyPartialBtn.style.display =
+          mode === "partial" ? "inline-block" : "none";
+
+        els.modalBackdrop.style.display = "flex";
+      }
+
+      function closeModal() {
+        els.modalBackdrop.style.display = "none";
+        modalTargetMessageId = null;
+      }
+
+      els.closeModalBtn.addEventListener("click", closeModal);
+      els.modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.modalBackdrop) closeModal();
+      });
+
+      // Apply refine (Prompt patching / edit-based refine)
+      els.applyEditBtn.addEventListener("click", async () => {
+        const original = els.modalOriginal.value.trim();
+        const edited = els.modalEdited.value.trim();
+        const instruction = els.modalInstruction.value.trim();
+
+        if (!modalTargetMessageId) return;
+        if (!edited) {
+          alert("Please provide your edited version (or patch).");
+          return;
+        }
+
+        // optimistic UI
+        const thread = getActiveThread();
+        const idx = thread.messages.findIndex(
+          (m) => m.id === modalTargetMessageId,
+        );
+        if (idx === -1) return;
+
+        const old = thread.messages[idx].content;
+        thread.messages[idx].content = "✨ Refining with ARIA…";
+        saveState(state);
+        renderAll();
+
+        try {
+          const data = await refineBackend(original, edited, instruction);
+          thread.messages[idx].content =
+            data.response ?? "(No response field returned)";
+          saveState(state);
+          renderAll();
+          if (els.autoRead.checked) speak(thread.messages[idx].content);
+          closeModal();
+        } catch (err) {
+          thread.messages[idx].content =
+            old + "\n\n⚠️ Edit failed: " + err.message;
+          saveState(state);
+          renderAll();
+        }
+      });
+
+      // Apply partial regeneration
+      els.applyPartialBtn.addEventListener("click", async () => {
+        const full_text = els.modalOriginal.value.trim();
+        const selected_text = els.modalEdited.value.trim(); // user pastes section here (simple)
+        const instruction =
+          els.modalInstruction.value.trim() ||
+          "Rewrite that selected part only, keep everything else unchanged.";
+
+        if (!modalTargetMessageId) return;
+        if (!selected_text) {
+          alert(
+            "Paste the section you want to change into the edited box (selected section).",
+          );
+          return;
+        }
+
+        const thread = getActiveThread();
+        const idx = thread.messages.findIndex(
+          (m) => m.id === modalTargetMessageId,
+        );
+        if (idx === -1) return;
+
+        const old = thread.messages[idx].content;
+        thread.messages[idx].content = "🧩 Regenerating selected section…";
+        saveState(state);
+        renderAll();
+
+        try {
+          const data = await partialBackend(
+            full_text,
+            selected_text,
+            instruction,
+          );
+          thread.messages[idx].content =
+            data.response ?? "(No response field returned)";
+          saveState(state);
+          renderAll();
+          if (els.autoRead.checked) speak(thread.messages[idx].content);
+          closeModal();
+        } catch (err) {
+          thread.messages[idx].content =
+            old + "\n\n⚠️ Partial regen failed: " + err.message;
+          saveState(state);
+          renderAll();
+        }
+      });
+
+      // =========================
+      // Events
+      // =========================
+      els.prompt.addEventListener("input", updateCounter);
+      els.prompt.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      els.sendBtn.addEventListener("click", handleSend);
+      els.newChatBtn.addEventListener("click", newChat);
+      els.searchChats.addEventListener("input", renderSidebar);
+
+      els.micBtn.addEventListener("click", toggleMic);
+
+      // =========================
+      // Init
+      // =========================
+      ensureFirstChat();
+      updateCounter();
+      renderAll();
+      setupSTT();
+      healthCheck();
+      setInterval(healthCheck, 5000);
+    </script>
+  </body>
+</html>
